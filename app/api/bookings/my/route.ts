@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
       (b) =>
         b.userId === session.userId &&
         b.environment === scoped.environment &&
-        (scoped.environment === 'LIVE' || b.demoScopeId === scoped.demoScopeId)
+        (scoped.environment === 'LIVE' || b.workspaceId === scoped.workspaceId)
     )
     .map((b) => {
       const liveCar = scoped.cars.find((c) => c.id === b.carId);

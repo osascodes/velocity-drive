@@ -94,7 +94,7 @@ export interface Booking {
   id: string;
   bookingNumber: string;
   environment: DataEnvironment;
-  demoScopeId?: string;
+  workspaceId?: string;
   userId: string;
   userName: string;
   userEmail: string;
@@ -159,7 +159,7 @@ export interface AppNotification {
   id: string;
   userId: string;
   environment: DataEnvironment;
-  demoScopeId?: string;
+  workspaceId?: string;
   bookingId?: string;
   bookingNumber?: string;
   type: 'BOOKING_CONFIRMED' | 'BOOKING_PENDING' | 'BOOKING_APPROVED' | 'BOOKING_REJECTED' | 'BOOKING_MODIFIED' | 'BOOKING_CANCELLED' | 'RENTAL_REMINDER' | 'SYSTEM';

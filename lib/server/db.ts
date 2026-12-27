@@ -25,13 +25,13 @@ export interface PasswordResetRecord {
   createdAt: string;
 }
 
-export interface DemoSandbox {
-  scopeId: string;
+export interface Workspace {
+  workspaceId: string;
   cars: Car[];
   bookings: Booking[];
   notifications: AppNotification[];
   approvalSettings: ApprovalSettings;
-  demoCustomerProfile: {
+  customerProfile: {
     name: string;
     email: string;
     phone: string;
@@ -39,7 +39,7 @@ export interface DemoSandbox {
     driverLicenseState: string;
     preferredLocation: string;
   };
-  demoAdminProfile: {
+  adminProfile: {
     name: string;
     email: string;
   };
@@ -52,7 +52,7 @@ export interface VelocityDatabase {
   liveBookings: Booking[];
   liveNotifications: AppNotification[];
   liveApprovalSettings: ApprovalSettings;
-  demoSandboxes: Record<string, DemoSandbox>;
+  workspaces: Record<string, Workspace>;
   passwordResets: PasswordResetRecord[];
   idempotencyRecords: Record<string, { bookingId: string; environment: string; createdAt: string }>;
 }
@@ -127,7 +127,7 @@ function defaultApprovalSettings(): ApprovalSettings {
   };
 }
 
-export function createSeededDemoSandbox(scopeId: string): DemoSandbox {
+export function createSeededWorkspace(workspaceId: string): Workspace {
   const cars: Car[] = INITIAL_CARS.map((c) => ({
     ...c,
     images: [...c.images],
@@ -154,10 +154,10 @@ export function createSeededDemoSandbox(scopeId: string): DemoSandbox {
 
   const bookings: Booking[] = [
     {
-      id: `sb-book-1-${scopeId.slice(-6)}`,
+      id: `sb-book-1-${workspaceId.slice(-6)}`,
       bookingNumber: 'VD-9102-K',
       environment: 'DEMO',
-      demoScopeId: scopeId,
+      workspaceId,
       userId: 'demo-customer',
       userName: initialCustomerName,
       userEmail: initialCustomerEmail,
@@ -217,10 +217,10 @@ export function createSeededDemoSandbox(scopeId: string): DemoSandbox {
       updatedAt: now,
     },
     {
-      id: `sb-book-2-${scopeId.slice(-6)}`,
+      id: `sb-book-2-${workspaceId.slice(-6)}`,
       bookingNumber: 'VD-7741-R',
       environment: 'DEMO',
-      demoScopeId: scopeId,
+      workspaceId,
       userId: 'demo-customer',
       userName: initialCustomerName,
       userEmail: initialCustomerEmail,
@@ -283,10 +283,10 @@ export function createSeededDemoSandbox(scopeId: string): DemoSandbox {
       updatedAt: now,
     },
     {
-      id: `sb-book-3-${scopeId.slice(-6)}`,
+      id: `sb-book-3-${workspaceId.slice(-6)}`,
       bookingNumber: 'VD-4821-M',
       environment: 'DEMO',
-      demoScopeId: scopeId,
+      workspaceId,
       userId: 'demo-customer',
       userName: initialCustomerName,
       userEmail: initialCustomerEmail,
@@ -357,10 +357,10 @@ export function createSeededDemoSandbox(scopeId: string): DemoSandbox {
 
   const notifications: AppNotification[] = [
     {
-      id: `notif-1-${scopeId.slice(-6)}`,
+      id: `notif-1-${workspaceId.slice(-6)}`,
       userId: 'demo-customer',
       environment: 'DEMO',
-      demoScopeId: scopeId,
+      workspaceId,
       bookingId: bookings[0].id,
       bookingNumber: bookings[0].bookingNumber,
       type: 'BOOKING_CONFIRMED',
@@ -370,10 +370,10 @@ export function createSeededDemoSandbox(scopeId: string): DemoSandbox {
       createdAt: now,
     },
     {
-      id: `notif-2-${scopeId.slice(-6)}`,
+      id: `notif-2-${workspaceId.slice(-6)}`,
       userId: 'demo-customer',
       environment: 'DEMO',
-      demoScopeId: scopeId,
+      workspaceId,
       bookingId: bookings[1].id,
       bookingNumber: bookings[1].bookingNumber,
       type: 'BOOKING_PENDING',
@@ -385,12 +385,12 @@ export function createSeededDemoSandbox(scopeId: string): DemoSandbox {
   ];
 
   return {
-    scopeId,
+    workspaceId,
     cars,
     bookings,
     notifications,
     approvalSettings: defaultApprovalSettings(),
-    demoCustomerProfile: {
+    customerProfile: {
       name: initialCustomerName,
       email: initialCustomerEmail,
       phone: '+1 (310) 555-0148',
@@ -398,7 +398,7 @@ export function createSeededDemoSandbox(scopeId: string): DemoSandbox {
       driverLicenseState: 'CA',
       preferredLocation: 'Beverly Hills, CA',
     },
-    demoAdminProfile: {
+    adminProfile: {
       name: initialAdminName,
       email: initialAdminEmail,
     },
@@ -465,7 +465,7 @@ function createInitialDatabase(): VelocityDatabase {
     liveBookings: [],
     liveNotifications: [],
     liveApprovalSettings: defaultApprovalSettings(),
-    demoSandboxes: {},
+    workspaces: {},
     passwordResets: [],
     idempotencyRecords: {},
   };
@@ -482,10 +482,24 @@ function ensureDbFile(): VelocityDatabase {
   }
   try {
     const raw = fs.readFileSync(DB_FILE, 'utf-8');
-    const parsed = JSON.parse(raw) as VelocityDatabase;
+    const parsed = JSON.parse(raw) as VelocityDatabase & { demoSandboxes?: unknown };
     if (!parsed || !Array.isArray(parsed.users) || !Array.isArray(parsed.liveCars)) {
       throw new Error('Invalid store format');
     }
+    if (!parsed.workspaces || typeof parsed.workspaces !== 'object' || Array.isArray(parsed.workspaces)) {
+      parsed.workspaces = {};
+    }
+    if (!Array.isArray(parsed.liveBookings)) parsed.liveBookings = [];
+    if (!Array.isArray(parsed.liveNotifications)) parsed.liveNotifications = [];
+    if (!parsed.liveApprovalSettings) parsed.liveApprovalSettings = defaultApprovalSettings();
+    if (!Array.isArray(parsed.passwordResets)) parsed.passwordResets = [];
+    if (!parsed.idempotencyRecords || typeof parsed.idempotencyRecords !== 'object') {
+      parsed.idempotencyRecords = {};
+    }
+    // Drop workspaces created by the old reusable scope cookie. They are not
+    // addressed by current session tokens, and rewriting them keeps leaked
+    // quick-access activity on disk.
+    delete parsed.demoSandboxes;
     return parsed;
   } catch {
     const initial = createInitialDatabase();
@@ -507,26 +521,26 @@ export function readDatabase(): VelocityDatabase {
   return ensureDbFile();
 }
 
-export function ensureDemoSandbox(db: VelocityDatabase, scopeId: string): DemoSandbox {
-  if (!db.demoSandboxes[scopeId]) {
-    db.demoSandboxes[scopeId] = createSeededDemoSandbox(scopeId);
-    writeDbAtomic(db);
+export function ensureWorkspace(db: VelocityDatabase, workspaceId: string): Workspace {
+  if (!db.workspaces) db.workspaces = {};
+  if (!db.workspaces[workspaceId]) {
+    db.workspaces[workspaceId] = createSeededWorkspace(workspaceId);
   }
-  // Backfill demoAdminProfile for older persisted stores
-  if (!db.demoSandboxes[scopeId].demoAdminProfile) {
+  const workspace = db.workspaces[workspaceId];
+  if (!workspace.adminProfile) {
     const adminName = generateRandomIdentityName('ADMIN');
-    db.demoSandboxes[scopeId].demoAdminProfile = {
+    workspace.adminProfile = {
       name: adminName,
       email: buildIdentityEmail(adminName, 'ADMIN'),
     };
   }
-  if (!db.demoSandboxes[scopeId].demoCustomerProfile.email) {
-    db.demoSandboxes[scopeId].demoCustomerProfile.email = buildIdentityEmail(
-      db.demoSandboxes[scopeId].demoCustomerProfile.name,
+  if (!workspace.customerProfile?.email) {
+    workspace.customerProfile.email = buildIdentityEmail(
+      workspace.customerProfile.name,
       'CUSTOMER'
     );
   }
-  return db.demoSandboxes[scopeId];
+  return workspace;
 }
 
 export async function withDatabaseLock<T>(
@@ -543,25 +557,25 @@ export async function withDatabaseLock<T>(
   return next;
 }
 
-export function sanitizeUser(user: UserRecord, sandbox?: DemoSandbox): User {
+export function sanitizeUser(user: UserRecord, workspace?: Workspace): User {
   const { passwordHash: _ignored, ...safe } = user;
-  if (user.isDemo && sandbox) {
+  if (user.isDemo && workspace) {
     if (user.role === 'CUSTOMER') {
       return {
         ...safe,
-        name: sandbox.demoCustomerProfile.name,
-        email: sandbox.demoCustomerProfile.email,
-        phone: sandbox.demoCustomerProfile.phone,
-        driverLicenseNumber: sandbox.demoCustomerProfile.driverLicenseNumber,
-        driverLicenseState: sandbox.demoCustomerProfile.driverLicenseState,
-        preferredLocation: sandbox.demoCustomerProfile.preferredLocation,
+        name: workspace.customerProfile.name,
+        email: workspace.customerProfile.email,
+        phone: workspace.customerProfile.phone,
+        driverLicenseNumber: workspace.customerProfile.driverLicenseNumber,
+        driverLicenseState: workspace.customerProfile.driverLicenseState,
+        preferredLocation: workspace.customerProfile.preferredLocation,
       };
     }
     if (user.role === 'ADMIN') {
       return {
         ...safe,
-        name: sandbox.demoAdminProfile.name,
-        email: sandbox.demoAdminProfile.email,
+        name: workspace.adminProfile.name,
+        email: workspace.adminProfile.email,
       };
     }
   }

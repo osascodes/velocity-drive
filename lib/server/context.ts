@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
-import { getSessionFromRequest, SessionPayload } from './auth';
+import { getSessionFromRequest, isWorkspaceId, SessionPayload } from './auth';
 import {
-  DemoSandbox,
-  ensureDemoSandbox,
+  Workspace,
+  ensureWorkspace,
   readDatabase,
   VelocityDatabase,
 } from './db';
@@ -10,12 +10,12 @@ import { ApprovalSettings, AppNotification, Booking, Car } from '../../types';
 
 export interface ScopedCollection {
   environment: 'LIVE' | 'DEMO';
-  demoScopeId?: string;
+  workspaceId?: string;
   cars: Car[];
   bookings: Booking[];
   notifications: AppNotification[];
   approvalSettings: ApprovalSettings;
-  sandbox?: DemoSandbox;
+  workspace?: Workspace;
 }
 
 export function resolveSessionAndVerifyUser(req: NextRequest): SessionPayload | null {
@@ -26,11 +26,13 @@ export function resolveSessionAndVerifyUser(req: NextRequest): SessionPayload | 
   const user = db.users.find((u) => u.id === session.userId);
   if (!user) return null;
 
-  // Enforce authoritative role & environment from database record
   if (user.role !== session.role || user.environment !== session.environment) {
     return null;
   }
-  if (user.environment === 'DEMO' && !session.demoScopeId) {
+  if (user.environment === 'DEMO' && !isWorkspaceId(session.workspaceId)) {
+    return null;
+  }
+  if (user.environment === 'LIVE' && session.isDemo) {
     return null;
   }
 
@@ -41,16 +43,19 @@ export function getScopedData(
   db: VelocityDatabase,
   session: SessionPayload | null
 ): ScopedCollection {
-  if (session && session.environment === 'DEMO' && session.demoScopeId) {
-    const sandbox = ensureDemoSandbox(db, session.demoScopeId);
+  if (session?.environment === 'DEMO') {
+    if (!isWorkspaceId(session.workspaceId)) {
+      throw new Error('Quick-access session is missing a workspace.');
+    }
+    const workspace = ensureWorkspace(db, session.workspaceId);
     return {
       environment: 'DEMO',
-      demoScopeId: session.demoScopeId,
-      cars: sandbox.cars,
-      bookings: sandbox.bookings,
-      notifications: sandbox.notifications,
-      approvalSettings: sandbox.approvalSettings,
-      sandbox,
+      workspaceId: session.workspaceId,
+      cars: workspace.cars,
+      bookings: workspace.bookings,
+      notifications: workspace.notifications,
+      approvalSettings: workspace.approvalSettings,
+      workspace,
     };
   }
 

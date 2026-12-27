@@ -38,7 +38,7 @@ class ApiClient {
   }
 
   getToken(): string | null {
-    if (!this.token && typeof window !== 'undefined') {
+    if (typeof window !== 'undefined') {
       this.token = localStorage.getItem('velocity_token');
     }
     return this.token;
@@ -58,6 +58,7 @@ class ApiClient {
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
     const res = await fetch(`${API_BASE}${path}`, {
       ...init,
+      cache: 'no-store',
       credentials: 'include',
       headers: {
         ...this.getHeaders(),
@@ -109,6 +110,7 @@ class ApiClient {
   async demoLogin(
     role: Role
   ): Promise<{ success: boolean; token?: string; user?: User; message?: string }> {
+    this.setToken(null);
     const data = await this.request<{
       success: boolean;
       token?: string;
@@ -123,10 +125,11 @@ class ApiClient {
   }
 
   async logout(): Promise<void> {
+    this.setToken(null);
     try {
       await this.request('/auth/logout', { method: 'POST' });
-    } finally {
-      this.setToken(null);
+    } catch {
+      // The bearer is already gone. The server still clears the session cookie.
     }
   }
 
@@ -293,7 +296,7 @@ class ApiClient {
   async getAdminOverview(): Promise<{
     success: boolean;
     environment?: 'LIVE' | 'DEMO';
-    isDemoSandbox?: boolean;
+    isQuickAccess?: boolean;
     stats?: AdminStats;
     cars?: Car[];
     bookings?: Booking[];
@@ -344,7 +347,7 @@ class ApiClient {
     });
   }
 
-  async resetDemoSandbox(): Promise<{ success: boolean; message?: string }> {
+  async resetWorkspace(): Promise<{ success: boolean; message?: string }> {
     return this.request('/demo/reset', { method: 'POST' });
   }
 

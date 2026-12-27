@@ -93,7 +93,7 @@ export default function Home() {
   const [approvalSettings, setApprovalSettings] = useState<ApprovalSettings>(
     defaultApprovalSettings
   );
-  const [isAdminDemoSandbox, setIsAdminDemoSandbox] = useState(false);
+  const [isQuickAccess, setQuickAccess] = useState(false);
 
   // Modals & selected trip context
   const [detailsCar, setDetailsCar] = useState<CarWithAvailability | null>(null);
@@ -157,7 +157,7 @@ export default function Home() {
         if (adminRes.approvalSettings) {
           setApprovalSettings(adminRes.approvalSettings);
         }
-        setIsAdminDemoSandbox(Boolean(adminRes.isDemoSandbox));
+        setQuickAccess(Boolean(adminRes.isQuickAccess));
       }
     }
   }, []);
@@ -198,23 +198,16 @@ export default function Home() {
   };
 
   const handleAuthSuccess = async (user: User) => {
-    // Clear all data belonging to the previous session first.
     setMyBookings([]);
     setNotifications([]);
     setAdminBookings([]);
     setAdminCars([]);
     setAdminStats(emptyAdminStats);
     setApprovalSettings(defaultApprovalSettings);
-    setIsAdminDemoSandbox(false);
-
-    // Reset dashboard navigation.
+    setQuickAccess(false);
     setCustomerTab('overview');
     setActiveView(user.role === 'ADMIN' ? 'admin-dashboard' : 'home');
-
-    // Switch to the new authenticated user.
     setCurrentUser(user);
-
-    // Load data belonging to the new session.
     await Promise.all([loadUserWorkspace(user), loadFleet(filters)]);
   };
 
@@ -230,7 +223,7 @@ export default function Home() {
   };
 
   const handleResetDemo = async () => {
-    const res = await api.resetDemoSandbox();
+    const res = await api.resetWorkspace();
     if (res.success) {
       await Promise.all([loadUserWorkspace(currentUser), loadFleet(filters)]);
     }
@@ -385,7 +378,7 @@ export default function Home() {
 
         {activeView === 'admin-dashboard' && currentUser?.role === 'ADMIN' && (
           <AdminDashboard
-            isDemoSandbox={isAdminDemoSandbox}
+            isQuickAccess={isQuickAccess}
             cars={adminCars}
             bookings={adminBookings}
             stats={adminStats}
@@ -437,7 +430,7 @@ export default function Home() {
               }
               return res;
             }}
-            onResetDemo={isAdminDemoSandbox ? handleResetDemo : undefined}
+            onResetDemo={isQuickAccess ? handleResetDemo : undefined}
           />
         )}
       </main>

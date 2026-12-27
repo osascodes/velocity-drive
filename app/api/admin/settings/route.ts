@@ -49,7 +49,7 @@ export async function PATCH(req: NextRequest) {
         );
       }
       settings.updatedAt = new Date().toISOString();
-      if (scoped.sandbox) scoped.sandbox.updatedAt = settings.updatedAt;
+      if (scoped.workspace) scoped.workspace.updatedAt = settings.updatedAt;
       return { ...settings };
     });
 

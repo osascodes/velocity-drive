@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     success: true,
     environment: scoped.environment,
-    isDemoSandbox: scoped.environment === 'DEMO',
+    isQuickAccess: scoped.environment === 'DEMO',
     stats,
     cars: scoped.cars,
     bookings: enrichedBookings,

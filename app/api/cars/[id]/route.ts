@@ -164,7 +164,7 @@ export async function PUT(
       };
 
       scoped.cars[index] = updated;
-      if (scoped.sandbox) scoped.sandbox.updatedAt = new Date().toISOString();
+      if (scoped.workspace) scoped.workspace.updatedAt = new Date().toISOString();
       return updated;
     });
 
@@ -227,7 +227,7 @@ export async function DELETE(
     }
 
     const removed = scoped.cars.splice(index, 1)[0];
-    if (scoped.sandbox) scoped.sandbox.updatedAt = new Date().toISOString();
+    if (scoped.workspace) scoped.workspace.updatedAt = new Date().toISOString();
     return { status: 200 as const, removed };
   });
 

@@ -1,37 +1,28 @@
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  attachDemoScopeCookie,
-  getOrCreateDemoScopeId,
-} from '../../../../lib/server/auth';
+import { isWorkspaceId } from '../../../../lib/server/auth';
 import { resolveSessionAndVerifyUser } from '../../../../lib/server/context';
-import {
-  createSeededDemoSandbox,
-  withDatabaseLock,
-} from '../../../../lib/server/db';
+import { createSeededWorkspace, withDatabaseLock } from '../../../../lib/server/db';
 
 export async function POST(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
+  if (!session || session.environment !== 'DEMO' || !isWorkspaceId(session.workspaceId)) {
+    return NextResponse.json(
+      { success: false, message: 'A quick-access session is required to reset this workspace.' },
+      { status: 401 }
+    );
+  }
 
-  // Only reset the caller's own isolated DEMO sandbox; never touch LIVE records
-  const scopeId =
-    session?.environment === 'DEMO' && session.demoScopeId
-      ? session.demoScopeId
-      : getOrCreateDemoScopeId(req).scopeId;
-
-  const sandbox = await withDatabaseLock((db) => {
-    const fresh = createSeededDemoSandbox(scopeId);
-    db.demoSandboxes[scopeId] = fresh;
+  const workspaceId = session.workspaceId;
+  const workspace = await withDatabaseLock((db) => {
+    const fresh = createSeededWorkspace(workspaceId);
+    db.workspaces[workspaceId] = fresh;
     return fresh;
   });
 
-  const response = NextResponse.json({
+  return NextResponse.json({
     success: true,
-    message: 'Session workspace restored to its initial state without affecting live data.',
-    demoScopeId: scopeId,
-    carsCount: sandbox.cars.length,
-    bookingsCount: sandbox.bookings.length,
+    message: 'This workspace was restored to its initial sample data. Registered accounts were not changed.',
+    carsCount: workspace.cars.length,
+    bookingsCount: workspace.bookings.length,
   });
-
-  attachDemoScopeCookie(response, scopeId);
-  return response;
 }

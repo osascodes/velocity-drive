@@ -8,7 +8,15 @@ const JWT_SECRET =
   process.env.JWT_SECRET || 'velocity_drive_dev_secret_change_in_production_2026';
 
 export const SESSION_COOKIE_NAME = 'vd_session';
-export const DEMO_SCOPE_COOKIE_NAME = 'vd_demo_scope';
+
+/**
+ * Older builds stored a reusable workspace id in this cookie for 30 days.
+ * Logout did not clear it, so the next quick-access login reattached the
+ * previous workspace. It is no longer read. Auth responses delete it.
+ */
+export const LEGACY_DEMO_SCOPE_COOKIE = 'vd_demo_scope';
+
+const WORKSPACE_ID_PATTERN = /^ws_[a-f0-9]{24}$/;
 
 export interface SessionPayload {
   userId: string;
@@ -17,7 +25,7 @@ export interface SessionPayload {
   role: Role;
   environment: DataEnvironment;
   isDemo: boolean;
-  demoScopeId?: string;
+  workspaceId?: string;
 }
 
 export function hashPassword(password: string): string {
@@ -28,15 +36,31 @@ export function verifyPassword(password: string, hash: string): boolean {
   return bcrypt.compareSync(password, hash);
 }
 
+export function createWorkspaceId(): string {
+  return `ws_${crypto.randomBytes(12).toString('hex')}`;
+}
+
+export function isWorkspaceId(value: unknown): value is string {
+  return typeof value === 'string' && WORKSPACE_ID_PATTERN.test(value);
+}
+
 export function signSessionToken(payload: SessionPayload): string {
-  return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
+  const claims = payload as SessionPayload & { iat?: number; exp?: number };
+  const { iat: _issuedAt, exp: _expiresAt, ...clean } = claims;
+  return jwt.sign(clean, JWT_SECRET, { expiresIn: '7d' });
 }
 
 export function verifySessionToken(token: string): SessionPayload | null {
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as SessionPayload;
-    if (!decoded || !decoded.userId || !decoded.role || !decoded.environment) {
+    if (!decoded?.userId || !decoded.role || !decoded.environment) {
       return null;
+    }
+    if (decoded.environment === 'DEMO' && !isWorkspaceId(decoded.workspaceId)) {
+      return null;
+    }
+    if (decoded.environment === 'LIVE') {
+      return { ...decoded, workspaceId: undefined };
     }
     return decoded;
   } catch {
@@ -44,14 +68,40 @@ export function verifySessionToken(token: string): SessionPayload | null {
   }
 }
 
-export function extractTokenFromRequest(req: NextRequest): string | null {
-  const authHeader = req.headers.get('authorization');
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.slice(7).trim();
-    if (token) return token;
+function tokenIssuedAt(token: string): number {
+  const decoded = jwt.decode(token);
+  if (decoded && typeof decoded === 'object' && typeof decoded.iat === 'number') {
+    return decoded.iat;
   }
-  const cookieToken = req.cookies.get(SESSION_COOKIE_NAME)?.value;
-  return cookieToken || null;
+  return 0;
+}
+
+/**
+ * Bearer and the httpOnly session cookie can disagree after a new login:
+ * localStorage may still hold the previous quick-access token while
+ * Set-Cookie already carries the new one (or the reverse). The newer
+ * valid token is the latest authenticated workspace. A stale bearer must
+ * not win just because it is sent in Authorization.
+ */
+export function extractTokenFromRequest(req: NextRequest): string | null {
+  const header = req.headers.get('authorization');
+  const bearer =
+    header && header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  const cookie = req.cookies.get(SESSION_COOKIE_NAME)?.value || '';
+
+  if (bearer && cookie && bearer !== cookie) {
+    const bearerSession = verifySessionToken(bearer);
+    const cookieSession = verifySessionToken(cookie);
+    if (bearerSession && cookieSession) {
+      return tokenIssuedAt(cookie) >= tokenIssuedAt(bearer) ? cookie : bearer;
+    }
+    if (cookieSession) return cookie;
+    if (bearerSession) return bearer;
+    return null;
+  }
+
+  if (bearer) return bearer;
+  return cookie || null;
 }
 
 export function getSessionFromRequest(req: NextRequest): SessionPayload | null {
@@ -60,47 +110,26 @@ export function getSessionFromRequest(req: NextRequest): SessionPayload | null {
   return verifySessionToken(token);
 }
 
-export function getOrCreateDemoScopeId(req: NextRequest): { scopeId: string; isNew: boolean } {
-  const existing = req.cookies.get(DEMO_SCOPE_COOKIE_NAME)?.value;
-  if (existing && /^demo-[a-zA-Z0-9_-]{8,64}$/.test(existing)) {
-    return { scopeId: existing, isNew: false };
-  }
-  const headerScope = req.headers.get('x-demo-scope');
-  if (headerScope && /^demo-[a-zA-Z0-9_-]{8,64}$/.test(headerScope)) {
-    return { scopeId: headerScope, isNew: false };
-  }
+function sessionCookieOptions(maxAge: number) {
   return {
-    scopeId: `demo-${crypto.randomBytes(12).toString('hex')}`,
-    isNew: true,
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge,
   };
 }
 
 export function attachSessionCookie(res: NextResponse, token: string): void {
-  res.cookies.set(SESSION_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 7,
-  });
+  res.cookies.set(SESSION_COOKIE_NAME, token, sessionCookieOptions(60 * 60 * 24 * 7));
+  clearLegacyScopeCookie(res);
 }
 
 export function clearSessionCookie(res: NextResponse): void {
-  res.cookies.set(SESSION_COOKIE_NAME, '', {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    maxAge: 0,
-  });
+  res.cookies.set(SESSION_COOKIE_NAME, '', sessionCookieOptions(0));
+  clearLegacyScopeCookie(res);
 }
 
-export function attachDemoScopeCookie(res: NextResponse, scopeId: string): void {
-  res.cookies.set(DEMO_SCOPE_COOKIE_NAME, scopeId, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 30,
-  });
+export function clearLegacyScopeCookie(res: NextResponse): void {
+  res.cookies.set(LEGACY_DEMO_SCOPE_COOKIE, '', sessionCookieOptions(0));
 }

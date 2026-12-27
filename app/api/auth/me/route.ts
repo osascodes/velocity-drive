@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveSessionAndVerifyUser } from '../../../../lib/server/context';
-import { ensureDemoSandbox, readDatabase, sanitizeUser } from '../../../../lib/server/db';
+import { ensureWorkspace, readDatabase, sanitizeUser } from '../../../../lib/server/db';
 
 export async function GET(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
@@ -14,13 +14,13 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ success: false, user: null }, { status: 200 });
   }
 
-  const sandbox =
-    session.environment === 'DEMO' && session.demoScopeId
-      ? ensureDemoSandbox(db, session.demoScopeId)
+  const workspace =
+    session.environment === 'DEMO' && session.workspaceId
+      ? ensureWorkspace(db, session.workspaceId)
       : undefined;
 
   return NextResponse.json({
     success: true,
-    user: sanitizeUser(user, sandbox),
+    user: sanitizeUser(user, workspace),
   });
 }

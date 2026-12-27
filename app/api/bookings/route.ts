@@ -4,7 +4,7 @@ import {
   getScopedData,
   resolveSessionAndVerifyUser,
 } from '../../../lib/server/context';
-import { ensureDemoSandbox, withDatabaseLock } from '../../../lib/server/db';
+import { withDatabaseLock } from '../../../lib/server/db';
 import {
   calculateAuthoritativePricing,
   calculateRentalDays,
@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
 
       // Idempotent duplicate submission protection
       if (idempotencyKey) {
-        const scopedIdempKey = `${scoped.environment}:${scoped.demoScopeId || session.userId}:${idempotencyKey}`;
+        const scopedIdempKey = `${scoped.environment}:${scoped.workspaceId || session.userId}:${idempotencyKey}`;
         const existingRecord = db.idempotencyRecords[scopedIdempKey];
         if (existingRecord) {
           const existingBooking = scoped.bookings.find(
@@ -171,8 +171,8 @@ export async function POST(req: NextRequest) {
 
       const userRecord = db.users.find((u) => u.id === session.userId);
       const customerName =
-        session.environment === 'DEMO' && session.demoScopeId
-          ? ensureDemoSandbox(db, session.demoScopeId).demoCustomerProfile.name
+        session.environment === 'DEMO'
+          ? scoped.workspace?.customerProfile.name || session.name
           : userRecord?.name || session.name;
 
       const now = new Date().toISOString();
@@ -185,7 +185,7 @@ export async function POST(req: NextRequest) {
         id: `book-${crypto.randomUUID().slice(0, 10)}`,
         bookingNumber,
         environment: scoped.environment,
-        demoScopeId: scoped.demoScopeId,
+        workspaceId: scoped.workspaceId,
         userId: session.userId,
         userName: customerName,
         userEmail: session.email,
@@ -264,7 +264,7 @@ export async function POST(req: NextRequest) {
         id: `notif-${crypto.randomUUID().slice(0, 8)}`,
         userId: session.userId,
         environment: scoped.environment,
-        demoScopeId: scoped.demoScopeId,
+        workspaceId: scoped.workspaceId,
         bookingId: newBooking.id,
         bookingNumber: newBooking.bookingNumber,
         type:
@@ -284,10 +284,10 @@ export async function POST(req: NextRequest) {
       };
 
       scoped.notifications.unshift(notification);
-      if (scoped.sandbox) scoped.sandbox.updatedAt = now;
+      if (scoped.workspace) scoped.workspace.updatedAt = now;
 
       if (idempotencyKey) {
-        const scopedIdempKey = `${scoped.environment}:${scoped.demoScopeId || session.userId}:${idempotencyKey}`;
+        const scopedIdempKey = `${scoped.environment}:${scoped.workspaceId || session.userId}:${idempotencyKey}`;
         db.idempotencyRecords[scopedIdempKey] = {
           bookingId: newBooking.id,
           environment: scoped.environment,

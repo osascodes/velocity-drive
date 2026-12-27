@@ -33,7 +33,7 @@ import { FLEET_CATEGORIES, RENTAL_LOCATIONS } from '../data/locations';
 import { ConfirmDialog } from './ConfirmDialog';
 
 interface AdminDashboardProps {
-  isDemoSandbox: boolean;
+  isQuickAccess: boolean;
   cars: Car[];
   bookings: Booking[];
   stats: AdminStats;
@@ -106,7 +106,7 @@ function statusPillClasses(status: BookingStatus | string): string {
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
-  isDemoSandbox,
+  isQuickAccess,
   cars,
   bookings,
   stats,
@@ -465,12 +465,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             </h1>
             <span
               className={`px-2.5 py-1 rounded-full text-[10px] font-mono uppercase font-bold border ${
-                isDemoSandbox
+                isQuickAccess
                   ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
                   : 'bg-amber-400/15 text-amber-300 border-amber-400/35'
               }`}
             >
-              {isDemoSandbox ? 'SANDBOX OPERATIONS' : 'LIVE OPERATIONS'}
+              {isQuickAccess ? 'PRIVATE SESSION' : 'LIVE OPERATIONS'}
             </span>
           </div>
           <p className="text-xs text-zinc-400 mt-1">
@@ -479,7 +479,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {isDemoSandbox && onResetDemo && (
+          {isQuickAccess && onResetDemo && (
             <button
               type="button"
               onClick={onResetDemo}

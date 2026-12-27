@@ -205,7 +205,7 @@ export async function PATCH(
         id: `notif-${crypto.randomUUID().slice(0, 8)}`,
         userId: booking.userId,
         environment: scoped.environment,
-        demoScopeId: scoped.demoScopeId,
+        workspaceId: scoped.workspaceId,
         bookingId: booking.id,
         bookingNumber: booking.bookingNumber,
         type: 'BOOKING_MODIFIED',
@@ -215,7 +215,7 @@ export async function PATCH(
         createdAt: now,
       });
 
-      if (scoped.sandbox) scoped.sandbox.updatedAt = now;
+      if (scoped.workspace) scoped.workspace.updatedAt = now;
       return { status: 200 as const, booking: updated };
     });
 

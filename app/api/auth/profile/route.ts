@@ -7,7 +7,8 @@ import {
   verifyPassword,
 } from '../../../../lib/server/auth';
 import {
-  ensureDemoSandbox,
+  buildIdentityEmail,
+  ensureWorkspace,
   sanitizeUser,
   withDatabaseLock,
 } from '../../../../lib/server/db';
@@ -58,26 +59,40 @@ export async function PATCH(req: NextRequest) {
         return { error: 'User account not found.', status: 404 as const };
       }
 
-      if (session.environment === 'DEMO' && session.demoScopeId) {
+      if (session.environment === 'DEMO' && session.workspaceId) {
         if (newPassword) {
           return {
             error: 'Quick-access session passwords cannot be modified.',
             status: 403 as const,
           };
         }
-        const sandbox = ensureDemoSandbox(db, session.demoScopeId);
+        const workspace = ensureWorkspace(db, session.workspaceId);
         if (session.role === 'CUSTOMER') {
-          if (name) sandbox.demoCustomerProfile.name = name;
-          if (phone !== undefined) sandbox.demoCustomerProfile.phone = phone;
+          if (name) {
+            workspace.customerProfile.name = name;
+            workspace.customerProfile.email = buildIdentityEmail(name, 'CUSTOMER');
+          }
+          if (phone !== undefined) workspace.customerProfile.phone = phone;
           if (driverLicenseNumber !== undefined)
-            sandbox.demoCustomerProfile.driverLicenseNumber = driverLicenseNumber;
+            workspace.customerProfile.driverLicenseNumber = driverLicenseNumber;
           if (driverLicenseState !== undefined)
-            sandbox.demoCustomerProfile.driverLicenseState = driverLicenseState;
+            workspace.customerProfile.driverLicenseState = driverLicenseState;
           if (preferredLocation)
-            sandbox.demoCustomerProfile.preferredLocation = preferredLocation;
-          sandbox.updatedAt = new Date().toISOString();
+            workspace.customerProfile.preferredLocation = preferredLocation;
+          for (const booking of workspace.bookings) {
+            if (booking.userId === 'demo-customer' && name) {
+              booking.userName = workspace.customerProfile.name;
+              booking.userEmail = workspace.customerProfile.email;
+            }
+          }
+        } else if (name) {
+          workspace.adminProfile = {
+            name,
+            email: buildIdentityEmail(name, 'ADMIN'),
+          };
         }
-        return { user: sanitizeUser(user, sandbox) };
+        workspace.updatedAt = new Date().toISOString();
+        return { user: sanitizeUser(user, workspace) };
       }
 
       if (newPassword) {
@@ -118,6 +133,7 @@ export async function PATCH(req: NextRequest) {
     const token = signSessionToken({
       ...session,
       name: result.user.name,
+      email: result.user.email,
     });
 
     const response = NextResponse.json({

@@ -238,7 +238,7 @@ export async function POST(req: NextRequest) {
     await withDatabaseLock((db) => {
       const scoped = getScopedData(db, session);
       scoped.cars.unshift(newCar);
-      if (scoped.sandbox) scoped.sandbox.updatedAt = now;
+      if (scoped.workspace) scoped.workspace.updatedAt = now;
     });
 
     return NextResponse.json(

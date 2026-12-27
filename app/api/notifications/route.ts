@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
     (n) =>
       n.userId === session.userId &&
       n.environment === scoped.environment &&
-      (scoped.environment === 'LIVE' || n.demoScopeId === scoped.demoScopeId)
+      (scoped.environment === 'LIVE' || n.workspaceId === scoped.workspaceId)
   );
 
   return NextResponse.json({
