@@ -5,8 +5,9 @@ import {
 } from '../../../../lib/server/context';
 import { withDatabaseLock } from '../../../../lib/server/db';
 import { ApprovalMode } from '../../../../types';
+import { withApi } from '../../../../lib/server/request-store';
 
-export async function PATCH(req: NextRequest) {
+async function handlePatch(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
   if (!session) {
     return NextResponse.json(
@@ -65,3 +66,5 @@ export async function PATCH(req: NextRequest) {
     );
   }
 }
+
+export const PATCH = withApi(handlePatch);

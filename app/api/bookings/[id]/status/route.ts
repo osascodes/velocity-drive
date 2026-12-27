@@ -7,6 +7,7 @@ import {
 import { withDatabaseLock } from '../../../../../lib/server/db';
 import { checkCarAvailability } from '../../../../../lib/server/booking-engine';
 import { BookingStatus } from '../../../../../types';
+import { withApi } from '../../../../../lib/server/request-store';
 
 const ALLOWED_ADMIN_STATUSES: BookingStatus[] = [
   'PENDING',
@@ -17,7 +18,7 @@ const ALLOWED_ADMIN_STATUSES: BookingStatus[] = [
   'REJECTED',
 ];
 
-export async function PATCH(
+async function handlePatch(
   req: NextRequest,
   context: { params: { id: string } }
 ) {
@@ -214,3 +215,5 @@ export async function PATCH(
     );
   }
 }
+
+export const PATCH = withApi(handlePatch);

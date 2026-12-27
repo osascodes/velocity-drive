@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { clearSessionCookie } from '../../../../lib/server/auth';
+import { withApi } from '../../../../lib/server/request-store';
 
-export async function POST() {
+async function handlePost() {
   const response = NextResponse.json({
     success: true,
     message: 'Signed out cleanly.',
@@ -9,3 +10,5 @@ export async function POST() {
   clearSessionCookie(response);
   return response;
 }
+
+export const POST = withApi(handlePost);

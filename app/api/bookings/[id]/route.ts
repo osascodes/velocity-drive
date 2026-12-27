@@ -15,8 +15,9 @@ import {
   isValidRentalLocation,
   normalizeRentalLocation,
 } from '../../../../data/locations';
+import { withApi } from '../../../../lib/server/request-store';
 
-export async function GET(
+async function handleGet(
   req: NextRequest,
   context: { params: { id: string } }
 ) {
@@ -53,7 +54,7 @@ export async function GET(
   });
 }
 
-export async function PATCH(
+async function handlePatch(
   req: NextRequest,
   context: { params: { id: string } }
 ) {
@@ -238,3 +239,6 @@ export async function PATCH(
     );
   }
 }
+
+export const GET = withApi(handleGet);
+export const PATCH = withApi(handlePatch);

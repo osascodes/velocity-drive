@@ -13,8 +13,9 @@ import {
 } from '../../../lib/server/booking-engine';
 import { isValidRentalLocation, normalizeRentalLocation } from '../../../data/locations';
 import { Car, CarStatus, FuelType, Transmission } from '../../../types';
+import { withApi } from '../../../lib/server/request-store';
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
   const db = readDatabase();
   const scoped = getScopedData(db, session);
@@ -141,7 +142,7 @@ export async function GET(req: NextRequest) {
   });
 }
 
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
   if (!session) {
     return NextResponse.json(
@@ -256,3 +257,6 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const GET = withApi(handleGet);
+export const POST = withApi(handlePost);

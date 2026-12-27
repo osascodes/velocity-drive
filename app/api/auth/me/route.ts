@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { resolveSessionAndVerifyUser } from '../../../../lib/server/context';
 import { ensureWorkspace, readDatabase, sanitizeUser } from '../../../../lib/server/db';
+import { withApi } from '../../../../lib/server/request-store';
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
   if (!session) {
     return NextResponse.json({ success: false, user: null }, { status: 200 });
@@ -24,3 +25,5 @@ export async function GET(req: NextRequest) {
     user: sanitizeUser(user, workspace),
   });
 }
+
+export const GET = withApi(handleGet);

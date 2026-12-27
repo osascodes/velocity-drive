@@ -11,6 +11,7 @@ import {
 } from '../../types';
 import { INITIAL_CARS } from '../../data/cars';
 import { hashPassword } from './auth';
+import { getSnapshotContext, rememberWorkspace, snapshotMode } from './request-store';
 
 export interface UserRecord extends User {
   passwordHash: string;
@@ -76,75 +77,19 @@ interface AdminIdentity {
   email: string;
 }
 
-const CUSTOMER_IDENTITIES: CustomerIdentity[] = [
-  {
-    name: 'Julian Mercer',
-    email: 'julian.mercer@velocitydrive.com',
-    phone: '+1 (310) 555-0148',
-    driverLicenseNumber: 'CA-D8492019',
-    driverLicenseState: 'CA',
-    preferredLocation: 'Beverly Hills, CA',
-  },
-  {
-    name: 'Camille Laurent',
-    email: 'camille.laurent@velocitydrive.com',
-    phone: '+1 (415) 555-0172',
-    driverLicenseNumber: 'CA-D1028841',
-    driverLicenseState: 'CA',
-    preferredLocation: 'San Francisco, CA',
-  },
-  {
-    name: 'Elena Rostova',
-    email: 'elena.rostova@velocitydrive.com',
-    phone: '+1 (305) 555-0164',
-    driverLicenseNumber: 'FL-R5521904',
-    driverLicenseState: 'FL',
-    preferredLocation: 'Miami, FL',
-  },
-  {
-    name: 'Marcus Whitman',
-    email: 'marcus.whitman@velocitydrive.com',
-    phone: '+1 (212) 555-0190',
-    driverLicenseNumber: 'NY-W4482107',
-    driverLicenseState: 'NY',
-    preferredLocation: 'New York, NY',
-  },
-];
+const QUICK_CUSTOMER: CustomerIdentity = {
+  name: 'Julian Mercer',
+  email: 'julian.mercer@velocitydrive.com',
+  phone: '+1 (310) 555-0148',
+  driverLicenseNumber: 'CA-D8492019',
+  driverLicenseState: 'CA',
+  preferredLocation: 'Beverly Hills, CA',
+};
 
-const ADMIN_IDENTITIES: AdminIdentity[] = [
-  {
-    name: 'Victoria Caldwell',
-    email: 'victoria.caldwell.ops@velocitydrive.com',
-  },
-  {
-    name: 'Sebastian Thorne',
-    email: 'sebastian.thorne.ops@velocitydrive.com',
-  },
-  {
-    name: 'Clara Fairfax',
-    email: 'clara.fairfax.ops@velocitydrive.com',
-  },
-  {
-    name: 'Nathaniel Langley',
-    email: 'nathaniel.langley.ops@velocitydrive.com',
-  },
-];
-
-function rosterIndex(seed: string, size: number): number {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i++) {
-    hash = (hash * 33 + seed.charCodeAt(i)) >>> 0;
-  }
-  return hash % size;
-}
-
-function customerIdentityFor(workspaceId: string): CustomerIdentity {
-  return CUSTOMER_IDENTITIES[rosterIndex(workspaceId, CUSTOMER_IDENTITIES.length)];
-}
-
-function adminIdentityFor(workspaceId: string): AdminIdentity {
-  return ADMIN_IDENTITIES[rosterIndex(`${workspaceId}:admin`, ADMIN_IDENTITIES.length)];
-}
+const QUICK_ADMIN: AdminIdentity = {
+  name: 'Victoria Caldwell',
+  email: 'victoria.caldwell.ops@velocitydrive.com',
+};
 
 export function buildIdentityEmail(name: string, role: Role): string {
   const slug = name
@@ -184,8 +129,8 @@ export function createSeededWorkspace(workspaceId: string): Workspace {
   const tesla = cars[1];
   const g63 = cars[2];
 
-  const customer = customerIdentityFor(workspaceId);
-  const admin = adminIdentityFor(workspaceId);
+  const customer = { ...QUICK_CUSTOMER };
+  const admin = { ...QUICK_ADMIN };
 
   const now = new Date().toISOString();
   const upcomingStart = isoDaysFromNow(3);
@@ -504,16 +449,45 @@ function createInitialDatabase(): VelocityDatabase {
   };
 }
 
+let memoryDb: VelocityDatabase | null = null;
+
+function getMemoryDb(): VelocityDatabase {
+  if (!memoryDb) memoryDb = createInitialDatabase();
+  return memoryDb;
+}
+
+function materializeSnapshot(): VelocityDatabase {
+  const base = getMemoryDb();
+  const ctx = getSnapshotContext();
+  const workspace = ctx?.workspace ?? null;
+  return {
+    users: base.users,
+    liveCars: base.liveCars,
+    liveBookings: base.liveBookings,
+    liveNotifications: base.liveNotifications,
+    liveApprovalSettings: base.liveApprovalSettings,
+    passwordResets: base.passwordResets,
+    idempotencyRecords: base.idempotencyRecords,
+    workspaces: workspace ? { [workspace.workspaceId]: workspace } : {},
+  };
+}
+
+function isReadOnlyFsError(error: unknown): boolean {
+  const code = (error as NodeJS.ErrnoException | undefined)?.code;
+  return code === 'EROFS' || code === 'EPERM' || code === 'EACCES' || code === 'ENOENT';
+}
+
 function ensureDbFile(): VelocityDatabase {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
-  if (!fs.existsSync(DB_FILE)) {
-    const initial = createInitialDatabase();
-    fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
-    return initial;
-  }
+  if (snapshotMode()) return materializeSnapshot();
   try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(DB_FILE)) {
+      const initial = createInitialDatabase();
+      fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
+      return initial;
+    }
     const raw = fs.readFileSync(DB_FILE, 'utf-8');
     const parsed = JSON.parse(raw) as VelocityDatabase & { demoSandboxes?: unknown };
     if (!parsed || !Array.isArray(parsed.users) || !Array.isArray(parsed.liveCars)) {
@@ -529,19 +503,27 @@ function ensureDbFile(): VelocityDatabase {
     if (!parsed.idempotencyRecords || typeof parsed.idempotencyRecords !== 'object') {
       parsed.idempotencyRecords = {};
     }
-    // Drop workspaces created by the old reusable scope cookie. They are not
-    // addressed by current session tokens, and rewriting them keeps leaked
-    // quick-access activity on disk.
     delete parsed.demoSandboxes;
     return parsed;
-  } catch {
-    const initial = createInitialDatabase();
-    fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
-    return initial;
+  } catch (error) {
+    if (isReadOnlyFsError(error) || error instanceof SyntaxError) {
+      if (error instanceof SyntaxError) {
+        const initial = createInitialDatabase();
+        try {
+          fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf-8');
+          return initial;
+        } catch (writeError) {
+          if (!isReadOnlyFsError(writeError)) throw writeError;
+        }
+      }
+      return materializeSnapshot();
+    }
+    throw error;
   }
 }
 
 function writeDbAtomic(db: VelocityDatabase): void {
+  if (snapshotMode() || getSnapshotContext()?.enabled) return;
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
@@ -551,6 +533,7 @@ function writeDbAtomic(db: VelocityDatabase): void {
 }
 
 export function readDatabase(): VelocityDatabase {
+  if (getSnapshotContext()?.enabled) return materializeSnapshot();
   return ensureDbFile();
 }
 
@@ -561,23 +544,41 @@ export function ensureWorkspace(db: VelocityDatabase, workspaceId: string): Work
   }
   const workspace = db.workspaces[workspaceId];
   if (!workspace.adminProfile?.name || !workspace.adminProfile.email) {
-    workspace.adminProfile = { ...adminIdentityFor(workspaceId) };
+    workspace.adminProfile = { ...QUICK_ADMIN };
   }
   if (!workspace.customerProfile?.email) {
-    const seeded = customerIdentityFor(workspaceId);
     workspace.customerProfile = {
-      ...seeded,
+      ...QUICK_CUSTOMER,
       ...workspace.customerProfile,
-      email: workspace.customerProfile?.email || seeded.email,
+      email: workspace.customerProfile?.email || QUICK_CUSTOMER.email,
     };
   }
+  rememberWorkspace(workspace);
   return workspace;
+}
+
+function publishSnapshotWorkspace(db: VelocityDatabase): void {
+  const ctx = getSnapshotContext();
+  if (!ctx?.enabled) return;
+  const currentId = ctx.workspace?.workspaceId;
+  if (currentId && db.workspaces[currentId]) {
+    ctx.workspace = db.workspaces[currentId];
+    return;
+  }
+  const keys = Object.keys(db.workspaces);
+  if (keys.length === 1) ctx.workspace = db.workspaces[keys[0]];
 }
 
 export async function withDatabaseLock<T>(
   fn: (db: VelocityDatabase) => Promise<T> | T
 ): Promise<T> {
   const run = async (): Promise<T> => {
+    if (getSnapshotContext()?.enabled) {
+      const db = materializeSnapshot();
+      const result = await fn(db);
+      publishSnapshotWorkspace(db);
+      return result;
+    }
     const db = ensureDbFile();
     const result = await fn(db);
     writeDbAtomic(db);

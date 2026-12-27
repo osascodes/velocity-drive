@@ -18,8 +18,9 @@ import {
   normalizeRentalLocation,
 } from '../../../data/locations';
 import { AppNotification, Booking } from '../../../types';
+import { withApi } from '../../../lib/server/request-store';
 
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
   if (!session) {
     return NextResponse.json(
@@ -324,3 +325,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = withApi(handlePost);

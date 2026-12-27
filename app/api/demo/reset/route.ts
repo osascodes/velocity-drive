@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { isWorkspaceId } from '../../../../lib/server/auth';
 import { resolveSessionAndVerifyUser } from '../../../../lib/server/context';
 import { createSeededWorkspace, withDatabaseLock } from '../../../../lib/server/db';
+import { withApi } from '../../../../lib/server/request-store';
 
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
   if (!session || session.environment !== 'DEMO' || !isWorkspaceId(session.workspaceId)) {
     return NextResponse.json(
@@ -26,3 +27,5 @@ export async function POST(req: NextRequest) {
     bookingsCount: workspace.bookings.length,
   });
 }
+
+export const POST = withApi(handlePost);

@@ -7,8 +7,9 @@ import {
 } from '../../../../lib/server/auth';
 import { sanitizeUser, UserRecord, withDatabaseLock } from '../../../../lib/server/db';
 import { isValidRentalLocation } from '../../../../data/locations';
+import { withApi } from '../../../../lib/server/request-store';
 
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   try {
     const body = await req.json();
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
@@ -102,3 +103,5 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export const POST = withApi(handlePost);

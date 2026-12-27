@@ -10,8 +10,9 @@ import {
   withDatabaseLock,
 } from '../../../../lib/server/db';
 import { Role } from '../../../../types';
+import { withApi } from '../../../../lib/server/request-store';
 
-export async function POST(req: NextRequest) {
+async function handlePost(req: NextRequest) {
   try {
     const body = await req.json().catch(() => ({}));
     const requestedRole: Role = body.role === 'ADMIN' ? 'ADMIN' : 'CUSTOMER';
@@ -51,10 +52,13 @@ export async function POST(req: NextRequest) {
 
     attachSessionCookie(response, token);
     return response;
-  } catch {
+  } catch (error) {
+    console.error('Quick-access session failed:', error instanceof Error ? error.message : error);
     return NextResponse.json(
       { success: false, message: 'Failed to start quick-access session.' },
       { status: 500 }
     );
   }
 }
+
+export const POST = withApi(handlePost);

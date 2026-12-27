@@ -5,8 +5,9 @@ import {
   resolveSessionAndVerifyUser,
 } from '../../../../../lib/server/context';
 import { withDatabaseLock } from '../../../../../lib/server/db';
+import { withApi } from '../../../../../lib/server/request-store';
 
-export async function PATCH(
+async function handlePatch(
   req: NextRequest,
   context: { params: { id: string } }
 ) {
@@ -116,3 +117,5 @@ export async function PATCH(
     data: outcome.booking,
   });
 }
+
+export const PATCH = withApi(handlePatch);

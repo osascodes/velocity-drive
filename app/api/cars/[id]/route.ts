@@ -5,8 +5,9 @@ import {
 } from '../../../../lib/server/context';
 import { readDatabase, withDatabaseLock } from '../../../../lib/server/db';
 import { isValidRentalLocation, normalizeRentalLocation } from '../../../../data/locations';
+import { withApi } from '../../../../lib/server/request-store';
 
-export async function GET(
+async function handleGet(
   req: NextRequest,
   context: { params: { id: string } }
 ) {
@@ -42,7 +43,7 @@ export async function GET(
   });
 }
 
-export async function PUT(
+async function handlePut(
   req: NextRequest,
   context: { params: { id: string } }
 ) {
@@ -188,7 +189,7 @@ export async function PUT(
   }
 }
 
-export async function DELETE(
+async function handleDelete(
   req: NextRequest,
   context: { params: { id: string } }
 ) {
@@ -244,3 +245,7 @@ export async function DELETE(
     data: outcome.removed,
   });
 }
+
+export const GET = withApi(handleGet);
+export const PUT = withApi(handlePut);
+export const DELETE = withApi(handleDelete);

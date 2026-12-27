@@ -5,8 +5,9 @@ import {
 } from '../../../../lib/server/context';
 import { readDatabase } from '../../../../lib/server/db';
 import { computeAdminStats } from '../../../../lib/server/booking-engine';
+import { withApi } from '../../../../lib/server/request-store';
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
   if (!session) {
     return NextResponse.json(
@@ -41,3 +42,5 @@ export async function GET(req: NextRequest) {
     approvalSettings: scoped.approvalSettings,
   });
 }
+
+export const GET = withApi(handleGet);

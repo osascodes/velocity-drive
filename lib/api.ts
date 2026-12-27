@@ -19,10 +19,12 @@ export interface CarWithAvailability extends Car {
 
 class ApiClient {
   private token: string | null = null;
+  private workspaceState: string | null = null;
 
   constructor() {
     if (typeof window !== 'undefined') {
       this.token = localStorage.getItem('velocity_token');
+      this.workspaceState = localStorage.getItem('vd_workspace_state');
     }
   }
 
@@ -37,9 +39,17 @@ class ApiClient {
     }
   }
 
+  private setWorkspaceState(value: string | null) {
+    this.workspaceState = value;
+    if (typeof window === 'undefined') return;
+    if (value) localStorage.setItem('vd_workspace_state', value);
+    else localStorage.removeItem('vd_workspace_state');
+  }
+
   getToken(): string | null {
     if (typeof window !== 'undefined') {
       this.token = localStorage.getItem('velocity_token');
+      this.workspaceState = localStorage.getItem('vd_workspace_state');
     }
     return this.token;
   }
@@ -51,6 +61,9 @@ class ApiClient {
     const token = this.getToken();
     if (token) {
       headers['Authorization'] = `Bearer ${token}`;
+    }
+    if (this.workspaceState) {
+      headers['x-vd-workspace'] = this.workspaceState;
     }
     return headers;
   }
@@ -65,8 +78,16 @@ class ApiClient {
         ...(init?.headers || {}),
       },
     });
-    const data = await res.json();
-    return data as T;
+    const data = (await res.json()) as T & { workspaceState?: string };
+    if (
+      path !== '/auth/logout' &&
+      data &&
+      typeof data === 'object' &&
+      typeof data.workspaceState === 'string'
+    ) {
+      this.setWorkspaceState(data.workspaceState);
+    }
+    return data;
   }
 
   async register(payload: {
@@ -85,7 +106,10 @@ class ApiClient {
       method: 'POST',
       body: JSON.stringify(payload),
     });
-    if (data.success && data.token) this.setToken(data.token);
+    if (data.success && data.token) {
+      this.setToken(data.token);
+      this.setWorkspaceState(null);
+    }
     return data;
   }
 
@@ -102,7 +126,10 @@ class ApiClient {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    if (data.success && data.token) this.setToken(data.token);
+    if (data.success && data.token) {
+      this.setToken(data.token);
+      this.setWorkspaceState(null);
+    }
     return data;
   }
 
@@ -110,6 +137,7 @@ class ApiClient {
     role: Role
   ): Promise<{ success: boolean; token?: string; user?: User; message?: string }> {
     this.setToken(null);
+    this.setWorkspaceState(null);
     const data = await this.request<{
       success: boolean;
       token?: string;
@@ -119,12 +147,15 @@ class ApiClient {
       method: 'POST',
       body: JSON.stringify({ role }),
     });
-    if (data.success && data.token) this.setToken(data.token);
+    if (data.success && data.token) {
+      this.setToken(data.token);
+    }
     return data;
   }
 
   async logout(): Promise<void> {
     this.setToken(null);
+    this.setWorkspaceState(null);
     try {
       await this.request('/auth/logout', { method: 'POST' });
     } catch {
@@ -154,7 +185,9 @@ class ApiClient {
       method: 'PATCH',
       body: JSON.stringify(payload),
     });
-    if (data.success && data.token) this.setToken(data.token);
+    if (data.success && data.token) {
+      this.setToken(data.token);
+    }
     return data;
   }
 

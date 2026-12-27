@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { readDatabase } from '../../../lib/server/db';
+import { withApi } from '../../../lib/server/request-store';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function handleGet() {
   const db = readDatabase();
   return NextResponse.json({
     status: 'online',
@@ -13,3 +14,5 @@ export async function GET() {
     timestamp: new Date().toISOString(),
   });
 }
+
+export const GET = withApi(handleGet);

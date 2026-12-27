@@ -11,8 +11,9 @@ import {
   isValidIsoDate,
   todayIsoDate,
 } from '../../../../../lib/server/booking-engine';
+import { withApi } from '../../../../../lib/server/request-store';
 
-export async function GET(
+async function handleGet(
   req: NextRequest,
   context: { params: { id: string } }
 ) {
@@ -92,3 +93,5 @@ export async function GET(
     pricingPreview: pricing,
   });
 }
+
+export const GET = withApi(handleGet);

@@ -4,8 +4,9 @@ import {
   resolveSessionAndVerifyUser,
 } from '../../../lib/server/context';
 import { readDatabase, withDatabaseLock } from '../../../lib/server/db';
+import { withApi } from '../../../lib/server/request-store';
 
-export async function GET(req: NextRequest) {
+async function handleGet(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
   if (!session) {
     return NextResponse.json(
@@ -31,7 +32,7 @@ export async function GET(req: NextRequest) {
   });
 }
 
-export async function PATCH(req: NextRequest) {
+async function handlePatch(req: NextRequest) {
   const session = resolveSessionAndVerifyUser(req);
   if (!session) {
     return NextResponse.json(
@@ -65,3 +66,6 @@ export async function PATCH(req: NextRequest) {
     message: 'Notifications marked as read.',
   });
 }
+
+export const GET = withApi(handleGet);
+export const PATCH = withApi(handlePatch);
