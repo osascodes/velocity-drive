@@ -22,12 +22,16 @@ class ApiClient {
   private token: string | null = null;
   private workspaceState: string | null = null;
   private workspaceRevision = '';
+  private accountState: string | null = null;
+  private accountRevision = '';
 
   constructor() {
     if (typeof window !== 'undefined') {
       this.token = localStorage.getItem('velocity_token');
       this.workspaceState = localStorage.getItem('vd_workspace_state');
       this.workspaceRevision = localStorage.getItem('vd_workspace_updated_at') || '';
+      this.accountState = localStorage.getItem('vd_account_state');
+      this.accountRevision = localStorage.getItem('vd_account_updated_at') || '';
     }
   }
 
@@ -59,6 +63,30 @@ class ApiClient {
     }
   }
 
+  private setAccountState(value: string | null, revision?: string) {
+    this.accountState = value;
+    this.accountRevision = value ? revision || '' : '';
+    if (typeof window === 'undefined') return;
+    if (value) {
+      localStorage.setItem('vd_account_state', value);
+      if (this.accountRevision) {
+        localStorage.setItem('vd_account_updated_at', this.accountRevision);
+      } else {
+        localStorage.removeItem('vd_account_updated_at');
+      }
+    } else {
+      localStorage.removeItem('vd_account_state');
+      localStorage.removeItem('vd_account_updated_at');
+    }
+  }
+
+  private storedAccountRevision(): string {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('vd_account_updated_at') || '';
+    }
+    return this.accountRevision;
+  }
+
   private storedRevision(): string {
     if (typeof window !== 'undefined') {
       return localStorage.getItem('vd_workspace_updated_at') || '';
@@ -71,6 +99,8 @@ class ApiClient {
       this.token = localStorage.getItem('velocity_token');
       this.workspaceState = localStorage.getItem('vd_workspace_state');
       this.workspaceRevision = localStorage.getItem('vd_workspace_updated_at') || '';
+      this.accountState = localStorage.getItem('vd_account_state');
+      this.accountRevision = localStorage.getItem('vd_account_updated_at') || '';
     }
     return this.token;
   }
@@ -85,6 +115,9 @@ class ApiClient {
     }
     if (this.workspaceState) {
       headers['x-vd-workspace'] = this.workspaceState;
+    }
+    if (this.accountState) {
+      headers['x-vd-account'] = this.accountState;
     }
     return headers;
   }
@@ -102,6 +135,8 @@ class ApiClient {
     const data = (await res.json()) as T & {
       workspaceState?: string;
       workspaceUpdatedAt?: string;
+      accountState?: string;
+      accountUpdatedAt?: string;
     };
     if (
       path !== '/auth/logout' &&
@@ -112,6 +147,16 @@ class ApiClient {
       const incoming = typeof data.workspaceUpdatedAt === 'string' ? data.workspaceUpdatedAt : '';
       if (shouldKeepWorkspaceRevision(this.storedRevision(), incoming)) {
         this.setWorkspaceState(data.workspaceState, incoming);
+      }
+    }
+    if (
+      data &&
+      typeof data === 'object' &&
+      typeof data.accountState === 'string'
+    ) {
+      const incoming = typeof data.accountUpdatedAt === 'string' ? data.accountUpdatedAt : '';
+      if (shouldKeepWorkspaceRevision(this.storedAccountRevision(), incoming)) {
+        this.setAccountState(data.accountState, incoming);
       }
     }
     return data;

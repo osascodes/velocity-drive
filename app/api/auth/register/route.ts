@@ -7,7 +7,7 @@ import {
 } from '../../../../lib/server/auth';
 import { sanitizeUser, UserRecord, withDatabaseLock } from '../../../../lib/server/db';
 import { isValidRentalLocation } from '../../../../data/locations';
-import { withApi } from '../../../../lib/server/request-store';
+import { noteRegisteredUser, withApi } from '../../../../lib/server/request-store';
 
 async function handlePost(req: NextRequest) {
   try {
@@ -66,6 +66,7 @@ async function handlePost(req: NextRequest) {
       };
 
       db.users.push(newUser);
+      noteRegisteredUser(newUser.id);
       return { conflict: false as const, user: newUser };
     });
 

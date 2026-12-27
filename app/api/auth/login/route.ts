@@ -4,8 +4,8 @@ import {
   signSessionToken,
   verifyPassword,
 } from '../../../../lib/server/auth';
-import { readDatabase, sanitizeUser } from '../../../../lib/server/db';
-import { withApi } from '../../../../lib/server/request-store';
+import { readDatabase, retainRegisteredAccount, sanitizeUser } from '../../../../lib/server/db';
+import { activatePendingAccount, peekPendingAccount, withApi } from '../../../../lib/server/request-store';
 
 async function handlePost(req: NextRequest) {
   try {
@@ -20,10 +20,10 @@ async function handlePost(req: NextRequest) {
       );
     }
 
+    const pending = peekPendingAccount(email);
     const db = readDatabase();
-    const user = db.users.find(
-      (u) => u.email.toLowerCase() === email && !u.isDemo
-    );
+    const memoryUser = db.users.find((u) => u.email.toLowerCase() === email && !u.isDemo);
+    const user = pending?.user || memoryUser;
 
     if (!user || !verifyPassword(password, user.passwordHash)) {
       return NextResponse.json(
@@ -31,6 +31,9 @@ async function handlePost(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    if (pending) activatePendingAccount();
+    retainRegisteredAccount(user.id);
 
     const token = signSessionToken({
       userId: user.id,

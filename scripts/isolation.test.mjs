@@ -36,15 +36,18 @@ class Visitor {
     this.token = null;
     this.workspace = null;
     this.revision = '';
+    this.account = null;
+    this.accountRevision = '';
     this.jar = {};
   }
 
-  async call(base, path, { method = 'GET', body, token = this.token, jar = this.jar, snapshot = this.workspace, save = true } = {}) {
+  async call(base, path, { method = 'GET', body, token = this.token, jar = this.jar, snapshot = this.workspace, account = this.account, save = true } = {}) {
     const headers = { 'Content-Type': 'application/json' };
     const cookie = cookieHeader(jar);
     if (cookie) headers.Cookie = cookie;
     if (token) headers.Authorization = `Bearer ${token}`;
     if (snapshot) headers['x-vd-workspace'] = snapshot;
+    if (account) headers['x-vd-account'] = account;
     const res = await fetch(`${base}${path}`, {
       method,
       headers,
@@ -58,6 +61,13 @@ class Visitor {
       if (shouldKeepWorkspaceRevision(this.revision, incoming)) {
         this.workspace = data.workspaceState;
         if (incoming) this.revision = incoming;
+      }
+    }
+    if (save && data && typeof data.accountState === 'string') {
+      const incoming = typeof data.accountUpdatedAt === 'string' ? data.accountUpdatedAt : '';
+      if (shouldKeepWorkspaceRevision(this.accountRevision, incoming)) {
+        this.account = data.accountState;
+        if (incoming) this.accountRevision = incoming;
       }
     }
     return { status: res.status, data, cache: res.headers.get('cache-control') || '' };
@@ -271,30 +281,107 @@ async function runSnapshotSuite(baseA, baseB) {
     snapshot: null,
   });
   check('registered account is created', registered.data.success === true && registered.data.user?.name === 'Live Member', JSON.stringify(registered.data));
+  check('registered account is returned to the browser', typeof registered.data.accountState === 'string' && registered.data.accountState.length > 20);
   member.token = registered.data.token;
+  const memberMe = await member.call(baseA, '/api/auth/me');
+  check('registered session stays authenticated', memberMe.data.success === true && memberMe.data.user?.email === email, JSON.stringify(memberMe.data));
   const memberMine = await member.call(baseA, '/api/bookings/my');
   check('registered account has no demo reservations', (memberMine.data.data || []).length === 0);
   const liveFleet = await member.call(baseA, '/api/cars');
   const liveCar = liveFleet.data.data?.[0];
-  const liveBooking = await member.call(baseA, '/api/bookings', {
+  const reserve = async (base, startOffset) =>
+    member.call(base, '/api/bookings', {
+      method: 'POST',
+      body: {
+        carId: liveCar.id,
+        startDate: iso(startOffset),
+        endDate: iso(startOffset + 2),
+        pickupLocation: liveCar.location,
+        deliveryType: 'HUB_PICKUP',
+        insuranceTier: 'Standard',
+        extras: [],
+      },
+    });
+  const firstLive = await reserve(baseA, 120);
+  check('registered reservation is created', firstLive.status === 201 && firstLive.data.success === true, JSON.stringify(firstLive.data));
+  const stillAuthed = await member.call(baseA, '/api/auth/me');
+  check('first reservation does not drop the registered session', stillAuthed.data.user?.id === memberMe.data.user?.id && stillAuthed.data.user?.email === email);
+  const secondLive = await reserve(baseB, 130);
+  check('second reservation does not ask the registered user to sign in again', secondLive.status === 201 && secondLive.data.success === true, `${secondLive.status} ${JSON.stringify(secondLive.data)}`);
+  const refreshedMember = await member.call(baseB, '/api/auth/me');
+  check('refresh on another instance keeps the registered session', refreshedMember.data.user?.id === memberMe.data.user?.id && refreshedMember.data.user?.email === email, JSON.stringify(refreshedMember.data));
+  const thirdLive = await reserve(baseA, 140);
+  check('third reservation after refresh stays authenticated', thirdLive.status === 201 && thirdLive.data.success === true, `${thirdLive.status} ${JSON.stringify(thirdLive.data)}`);
+  const liveNumber = firstLive.data.data?.bookingNumber;
+  const numbers = [firstLive.data.data?.bookingNumber, secondLive.data.data?.bookingNumber, thirdLive.data.data?.bookingNumber];
+  const userId = memberMe.data.user?.id;
+  const owned = await member.call(baseB, '/api/bookings/my');
+  const ownedRows = owned.data.data || [];
+  check(
+    'all three reservations belong to the same registered account',
+    numbers.every((number) => ownedRows.some((item) => item.bookingNumber === number && item.userId === userId && item.userEmail === email)),
+    JSON.stringify(ownedRows.map((item) => item.bookingNumber))
+  );
+
+  const otherEmail = `other.${Date.now()}@example.com`;
+  const other = new Visitor();
+  const otherReg = await other.call(baseB, '/api/auth/register', {
     method: 'POST',
+    body: { name: 'Other Member', email: otherEmail, password: 'OtherPass#2026' },
+    token: null,
+    snapshot: null,
+    account: null,
+  });
+  other.token = otherReg.data.token;
+  const otherMine = await other.call(baseA, '/api/bookings/my');
+  check('another registered account cannot see those reservations', otherReg.data.success === true && !(otherMine.data.data || []).some((item) => numbers.includes(item.bookingNumber)));
+  const stolen = await other.call(baseB, '/api/bookings/my', { account: member.account, save: false });
+  check('another account cannot apply the first account snapshot', stolen.data.user?.email !== email && !(stolen.data.data || []).some((item) => numbers.includes(item.bookingNumber)));
+
+  const anonymous = await member.call(baseB, '/api/bookings', {
+    method: 'POST',
+    token: null,
+    jar: {},
+    save: false,
     body: {
       carId: liveCar.id,
-      startDate: iso(120),
-      endDate: iso(123),
+      startDate: iso(150),
+      endDate: iso(152),
       pickupLocation: liveCar.location,
       deliveryType: 'HUB_PICKUP',
-      insuranceTier: 'Standard',
+      insuranceTier: 'Basic',
       extras: [],
     },
   });
-  check('registered reservation is created', liveBooking.data.success === true, JSON.stringify(liveBooking.data));
-  const liveNumber = liveBooking.data.data?.bookingNumber;
+  check('account snapshot alone cannot create a reservation', anonymous.status === 401, String(anonymous.status));
+
+  await member.call(baseA, '/api/auth/logout', { method: 'POST' });
+  member.token = null;
+  const signedOut = await member.call(baseB, '/api/auth/me', { token: null, jar: {} });
+  const signedOutBooking = await member.call(baseB, '/api/bookings/my', { token: null, jar: {} });
+  check('logout ends the registered session', !member.jar.vd_session && !signedOut.data.user && signedOutBooking.status === 401, `${signedOutBooking.status} ${JSON.stringify(signedOut.data)}`);
+
+  const relogin = await member.call(baseB, '/api/auth/login', {
+    method: 'POST',
+    token: null,
+    body: { email, password: 'LivePass#2026' },
+  });
+  check('the same browser can sign in again on another instance', relogin.data.success === true && relogin.data.user?.email === email, JSON.stringify(relogin.data));
+  member.token = relogin.data.token;
+  const afterLogin = await member.call(baseA, '/api/bookings/my');
+  check('sign-in again restores the same reservations', numbers.every((number) => (afterLogin.data.data || []).some((item) => item.bookingNumber === number)));
+
+  const demo = new Visitor();
+  demo.account = member.account;
+  await login(baseB, 'CUSTOMER', demo);
+  const demoMine = await demo.call(baseA, '/api/bookings/my');
+  const memberAfterDemo = await member.call(baseB, '/api/bookings/my');
+  check('demo login stays independent of the registered account', !(demoMine.data.data || []).some((item) => numbers.includes(item.bookingNumber)) && demoMine.data.success === true);
+  check('demo login does not remove the registered reservations', numbers.every((number) => (memberAfterDemo.data.data || []).some((item) => item.bookingNumber === number)));
+
   const quickAdmin = (await login(baseB, 'ADMIN')).visitor;
   const quickOverview = await quickAdmin.call(baseB, '/api/admin/overview');
   check('quick-access admin cannot see the registered reservation', !(quickOverview.data.bookings || []).some((item) => item.bookingNumber === liveNumber));
-  const memberStill = await member.call(baseA, '/api/bookings/my');
-  check('registered user keeps their own reservation', (memberStill.data.data || []).some((item) => item.bookingNumber === liveNumber));
 }
 
 async function runFileSuite(base) {
@@ -321,6 +408,38 @@ async function runFileSuite(base) {
   const me = await visitor.call(base, '/api/auth/me');
   check('file-mode reset clears the reservation', reset.data.success === true && (after.data.data || []).length === 0, JSON.stringify(reset.data));
   check('file-mode reset restores the profile', me.data.user?.name === 'Julian Mercer');
+
+  const email = `file.${Date.now()}@example.com`;
+  const member = new Visitor();
+  const registered = await member.call(base, '/api/auth/register', {
+    method: 'POST',
+    body: { name: 'File Member', email, password: 'FilePass#2026' },
+    token: null,
+    snapshot: null,
+    account: null,
+  });
+  member.token = registered.data.token;
+  const liveFleet = await member.call(base, '/api/cars');
+  const liveCar = liveFleet.data.data?.[0];
+  const book = (offset) =>
+    member.call(base, '/api/bookings', {
+      method: 'POST',
+      body: {
+        carId: liveCar.id,
+        startDate: iso(offset),
+        endDate: iso(offset + 2),
+        pickupLocation: liveCar.location,
+        deliveryType: 'HUB_PICKUP',
+        insuranceTier: 'Basic',
+        extras: [],
+      },
+    });
+  const first = await book(160);
+  const second = await book(170);
+  const mine = await member.call(base, '/api/bookings/my');
+  const session = await member.call(base, '/api/auth/me');
+  check('file-mode registered user can reserve twice', registered.data.success === true && first.data.success === true && second.data.success === true, JSON.stringify(second.data));
+  check('file-mode second reservation keeps the session', session.data.user?.email === email && (mine.data.data || []).length === 2);
 }
 
 const serverA = startServer(3410, { VD_STORE: 'snapshot' });

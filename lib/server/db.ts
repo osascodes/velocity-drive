@@ -11,6 +11,7 @@ import {
 import { INITIAL_CARS } from '../../data/cars';
 import { hashPassword } from './auth';
 import { getSnapshotContext, rememberWorkspace, snapshotMode } from './request-store';
+import type { AccountSnapshot } from './account-snapshot';
 
 export interface UserRecord extends User {
   passwordHash: string;
@@ -202,11 +203,76 @@ function getMemoryDb(): VelocityDatabase {
   return memoryDb;
 }
 
+function replaceOwnedRecords<T extends { userId: string }>(
+  records: T[],
+  userId: string,
+  owned: T[]
+): void {
+  const others = records.filter((record) => record.userId !== userId);
+  records.splice(0, records.length, ...owned, ...others);
+}
+
+function applyRegisteredAccount(db: VelocityDatabase): void {
+  const account = getSnapshotContext()?.account;
+  if (!account || account.user.environment !== 'LIVE' || account.user.isDemo) return;
+  const userId = account.user.id;
+  const record: UserRecord = {
+    ...account.user,
+    email: account.user.email.toLowerCase(),
+    environment: 'LIVE',
+    isDemo: false,
+  };
+  const index = db.users.findIndex((user) => user.id === userId);
+  if (index >= 0) db.users[index] = record;
+  else db.users.push(record);
+
+  replaceOwnedRecords(
+    db.liveBookings,
+    userId,
+    account.bookings.filter((booking) => booking.userId === userId && booking.environment === 'LIVE')
+  );
+  replaceOwnedRecords(
+    db.liveNotifications,
+    userId,
+    account.notifications.filter(
+      (notification) => notification.userId === userId && notification.environment === 'LIVE'
+    )
+  );
+  for (const key of Object.keys(db.idempotencyRecords)) {
+    if (key.startsWith(`LIVE:${userId}:`)) delete db.idempotencyRecords[key];
+  }
+  Object.assign(db.idempotencyRecords, account.idempotency);
+}
+
+function captureRegisteredAccount(db: VelocityDatabase): void {
+  const ctx = getSnapshotContext();
+  const userId = ctx?.accountUserId;
+  if (!ctx?.enabled || !userId) return;
+  const user = db.users.find(
+    (candidate) => candidate.id === userId && candidate.environment === 'LIVE' && !candidate.isDemo
+  );
+  if (!user) return;
+  const idempotency: AccountSnapshot['idempotency'] = {};
+  for (const [key, value] of Object.entries(db.idempotencyRecords)) {
+    if (key.startsWith(`LIVE:${userId}:`)) idempotency[key] = value;
+  }
+  ctx.account = {
+    user: { ...user },
+    bookings: db.liveBookings.filter(
+      (booking) => booking.userId === userId && booking.environment === 'LIVE'
+    ),
+    notifications: db.liveNotifications.filter(
+      (notification) => notification.userId === userId && notification.environment === 'LIVE'
+    ),
+    idempotency,
+    updatedAt: new Date().toISOString(),
+  };
+}
 function materializeSnapshot(): VelocityDatabase {
   const base = getMemoryDb();
   const ctx = getSnapshotContext();
   const workspace = ctx?.workspace ?? null;
-  return {
+  const db: VelocityDatabase = {
     users: base.users,
     liveCars: base.liveCars,
     liveBookings: base.liveBookings,
@@ -216,6 +282,8 @@ function materializeSnapshot(): VelocityDatabase {
     idempotencyRecords: base.idempotencyRecords,
     workspaces: workspace ? { [workspace.workspaceId]: workspace } : {},
   };
+  applyRegisteredAccount(db);
+  return db;
 }
 
 function isReadOnlyFsError(error: unknown): boolean {
@@ -278,6 +346,13 @@ function writeDbAtomic(db: VelocityDatabase): void {
   fs.renameSync(tmpFile, DB_FILE);
 }
 
+export function retainRegisteredAccount(userId: string): void {
+  const ctx = getSnapshotContext();
+  if (!ctx?.enabled || !userId) return;
+  ctx.accountUserId = userId;
+  captureRegisteredAccount(readDatabase());
+}
+
 export function readDatabase(): VelocityDatabase {
   if (getSnapshotContext()?.enabled) return materializeSnapshot();
   return ensureDbFile();
@@ -323,6 +398,7 @@ export async function withDatabaseLock<T>(
       const db = materializeSnapshot();
       const result = await fn(db);
       publishSnapshotWorkspace(db);
+      captureRegisteredAccount(db);
       return result;
     }
     const db = ensureDbFile();
