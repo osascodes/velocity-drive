@@ -3,33 +3,36 @@
 @tailwind utilities;
 
 :root {
-  --background: 220 20% 5%;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --background: 210 18% 5%;
   --foreground: 210 20% 98%;
-  --border: 215 15% 15%;
-  --input: 215 15% 15%;
+  --border: 210 15% 15%;
+  --input: 210 15% 15%;
   --ring: 160 84% 39%;
   --radius: 0.75rem;
 }
 
+html,
 body {
-  background-color: #0b0d0f;
+  background-color: #07090a;
   color: #f3f4f6;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0d0f;
+  background: #0b0e11;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1f2937;
+  background: #222a32;
   border-radius: 4px;
 }
 
@@ -37,16 +40,21 @@ body {
   background: #10b981;
 }
 
-::selection {
-  background: #10b981;
-  color: #0b0d0f;
+/* Native date input dark scheme polish */
+input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.82) sepia(0.2) saturate(2) hue-rotate(115deg);
+  cursor: pointer;
 }
 
-/* Prevent auto-zooming on focus in mobile browsers (iOS/Android) */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Prevent mobile auto-zoom on input focus */
 @media screen and (max-width: 768px) {
-  input, select, textarea {
+  input,
+  select,
+  textarea {
     font-size: 16px !important;
   }
 }
-
-

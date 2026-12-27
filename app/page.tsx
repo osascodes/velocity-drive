@@ -1,346 +1,480 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { Navbar } from '../components/Navbar';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Navbar, ActiveView } from '../components/Navbar';
 import { Hero } from '../components/Hero';
+import { HowItWorks } from '../components/HowItWorks';
 import { CarFilters } from '../components/CarFilters';
 import { CarCard } from '../components/CarCard';
 import { CarDetailsModal } from '../components/CarDetailsModal';
 import { BookingModal } from '../components/BookingModal';
-import { UserDashboard } from '../components/UserDashboard';
+import { UserDashboard, CustomerTab } from '../components/UserDashboard';
 import { AdminDashboard } from '../components/AdminDashboard';
 import { AuthModal } from '../components/AuthModal';
 import { WhyChooseUs } from '../components/WhyChooseUs';
 import { Footer } from '../components/Footer';
-import { Car, Booking, User, Role, FilterState, AdminStats } from '../types';
+import {
+  AdminStats,
+  AppNotification,
+  ApprovalSettings,
+  Booking,
+  BookingStatus,
+  Car,
+  FilterState,
+  User,
+} from '../types';
 import { INITIAL_CARS } from '../data/cars';
-import { bookingsStore } from '../server/data/store';
+import { api, CarWithAvailability } from '../lib/api';
 
 const initialFilters: FilterState = {
   searchQuery: '',
+  location: 'All',
+  startDate: '',
+  endDate: '',
   category: 'All',
-  maxPrice: 500,
+  maxPrice: 600,
   transmission: 'ALL',
   fuelType: 'ALL',
   seats: 0,
-  sortBy: 'recommended'
+  sortBy: 'recommended',
+};
+
+const emptyAdminStats: AdminStats = {
+  totalReservations: 0,
+  completedRevenue: 0,
+  confirmedBookingValue: 0,
+  pendingReviewValue: 0,
+  cancelledValue: 0,
+  confirmedCount: 0,
+  pendingCount: 0,
+  activeCount: 0,
+  completedCount: 0,
+  cancelledCount: 0,
+  rejectedCount: 0,
+  availableVehicles: 0,
+  rentedVehicles: 0,
+  maintenanceVehicles: 0,
+  totalCars: 0,
+  fleetUtilization: 0,
+  upcomingPickups: 0,
+  upcomingReturns: 0,
+  overdueRentals: 0,
+  attentionRequiredCount: 0,
+  monthlyBreakdown: [],
+};
+
+const defaultApprovalSettings: ApprovalSettings = {
+  approvalMode: 'HYBRID',
+  autoApproveMaxDays: 7,
+  autoApproveMaxAmount: 3500,
+  requireReviewForConciergeDelivery: true,
+  updatedAt: new Date().toISOString(),
 };
 
 export default function Home() {
-  // Current user state (defaulted to logged-out visitor so reviewer can test Sign In flow)
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [authBootstrapped, setAuthBootstrapped] = useState(false);
 
-  const [activeView, setActiveView] = useState<'home' | 'my-bookings' | 'admin-dashboard'>('home');
+  const [activeView, setActiveView] = useState<ActiveView>('home');
+  const [customerTab, setCustomerTab] = useState<CustomerTab>('overview');
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-  const [cars, setCars] = useState<Car[]>(INITIAL_CARS);
-  const [bookings, setBookings] = useState<Booking[]>(bookingsStore);
+
+  const [cars, setCars] = useState<CarWithAvailability[]>(INITIAL_CARS);
+  const [carsLoading, setCarsLoading] = useState(false);
   const [filters, setFilters] = useState<FilterState>(initialFilters);
 
-  // Modals
-  const [detailsCar, setDetailsCar] = useState<Car | null>(null);
-  const [bookingCar, setBookingCar] = useState<Car | null>(null);
+  const [myBookings, setMyBookings] = useState<Booking[]>([]);
+  const [notifications, setNotifications] = useState<AppNotification[]>([]);
 
-  // Admin KPIs
-  const stats: AdminStats = useMemo(() => {
-    const activeRentals = bookings.filter((b) => b.status === 'CONFIRMED' || b.status === 'ACTIVE').length;
-    const totalRev = bookings
-      .filter((b) => b.status !== 'CANCELLED')
-      .reduce((sum, b) => sum + b.totalAmount, 0);
-    const utilization = cars.length > 0 ? Math.round((activeRentals / cars.length) * 100) : 0;
+  // Admin state (only loaded when authenticated as ADMIN)
+  const [adminCars, setAdminCars] = useState<Car[]>([]);
+  const [adminBookings, setAdminBookings] = useState<Booking[]>([]);
+  const [adminStats, setAdminStats] = useState<AdminStats>(emptyAdminStats);
+  const [approvalSettings, setApprovalSettings] = useState<ApprovalSettings>(
+    defaultApprovalSettings
+  );
+  const [isAdminDemoSandbox, setIsAdminDemoSandbox] = useState(false);
 
-    return {
-      totalRevenue: Number(totalRev.toFixed(2)),
-      totalCars: cars.length,
-      activeRentals,
-      totalBookings: bookings.length,
-      fleetUtilization: utilization
-    };
-  }, [bookings, cars]);
+  // Modals & selected trip context
+  const [detailsCar, setDetailsCar] = useState<CarWithAvailability | null>(null);
+  const [bookingContext, setBookingContext] = useState<{
+    car: CarWithAvailability;
+    startDate?: string;
+    endDate?: string;
+  } | null>(null);
 
-  // Live fleet filtering
-  const filteredCars = useMemo(() => {
-    let result = [...cars];
+  const hasActiveDateSearch = Boolean(
+    filters.startDate && filters.endDate && filters.endDate > filters.startDate
+  );
 
-    // Category
-    if (filters.category !== 'All') {
-      result = result.filter((c) => c.category.toLowerCase() === filters.category.toLowerCase());
-    }
-
-    // Search query
-    if (filters.searchQuery.trim()) {
-      const q = filters.searchQuery.toLowerCase();
-      result = result.filter(
-        (c) =>
-          c.make.toLowerCase().includes(q) ||
-          c.model.toLowerCase().includes(q) ||
-          c.category.toLowerCase().includes(q) ||
-          `${c.make} ${c.model}`.toLowerCase().includes(q)
+  const loadFleet = useCallback(async (activeFilters: FilterState) => {
+    setCarsLoading(true);
+    try {
+      const hasDates = Boolean(
+        activeFilters.startDate &&
+          activeFilters.endDate &&
+          activeFilters.endDate > activeFilters.startDate
       );
+      const res = await api.getCars({
+        ...activeFilters,
+        onlyAvailable: hasDates,
+      });
+      if (res.success && Array.isArray(res.data)) {
+        setCars(res.data);
+      }
+    } finally {
+      setCarsLoading(false);
+    }
+  }, []);
+
+  const loadUserWorkspace = useCallback(async (user: User | null) => {
+    if (!user) {
+      setMyBookings([]);
+      setNotifications([]);
+      setAdminBookings([]);
+      setAdminCars([]);
+      setAdminStats(emptyAdminStats);
+      return;
     }
 
-    // Price
-    result = result.filter((c) => c.pricePerDay <= filters.maxPrice);
-
-    // Transmission
-    if (filters.transmission !== 'ALL') {
-      result = result.filter((c) => c.transmission === filters.transmission);
+    const [bookingsRes, notifRes] = await Promise.all([
+      api.getMyBookings(),
+      api.getNotifications(),
+    ]);
+    if (bookingsRes.success && Array.isArray(bookingsRes.data)) {
+      setMyBookings(bookingsRes.data);
+    }
+    if (notifRes.success && Array.isArray(notifRes.data)) {
+      setNotifications(notifRes.data);
     }
 
-    // Fuel Type
-    if (filters.fuelType !== 'ALL') {
-      result = result.filter((c) => c.fuelType === filters.fuelType);
+    if (user.role === 'ADMIN') {
+      const adminRes = await api.getAdminOverview();
+      if (adminRes.success) {
+        setAdminCars(adminRes.cars || []);
+        setAdminBookings(adminRes.bookings || []);
+        setAdminStats(adminRes.stats || emptyAdminStats);
+        if (adminRes.approvalSettings) {
+          setApprovalSettings(adminRes.approvalSettings);
+        }
+        setIsAdminDemoSandbox(Boolean(adminRes.isDemoSandbox));
+      }
     }
+  }, []);
 
-    // Sorting
-    if (filters.sortBy === 'price-asc') {
-      result.sort((a, b) => a.pricePerDay - b.pricePerDay);
-    } else if (filters.sortBy === 'price-desc') {
-      result.sort((a, b) => b.pricePerDay - a.pricePerDay);
-    } else if (filters.sortBy === 'rating') {
-      result.sort((a, b) => b.rating - a.rating);
-    }
+  // Bootstrap session on initial mount
+  useEffect(() => {
+    api
+      .getMe()
+      .then((res) => {
+        if (res.success && res.user) {
+          setCurrentUser(res.user);
+          return loadUserWorkspace(res.user);
+        }
+        return undefined;
+      })
+      .finally(() => {
+        setAuthBootstrapped(true);
+      });
+  }, [loadUserWorkspace]);
 
-    return result;
-  }, [cars, filters]);
+  // Reload fleet whenever filters or authenticated environment change
+  useEffect(() => {
+    if (!authBootstrapped) return;
+    loadFleet(filters);
+  }, [filters, currentUser?.environment, currentUser?.id, authBootstrapped, loadFleet]);
 
-  // Search from Hero widget
-  const handleHeroSearch = (params: { location: string; category: string; startDate: string; endDate: string }) => {
+  const handleHeroSearch = (params: {
+    location: string;
+    startDate: string;
+    endDate: string;
+  }) => {
     setFilters((prev) => ({
       ...prev,
-      category: params.category || 'All',
-      searchQuery: params.location ? params.location.split(',')[0] : ''
+      location: params.location,
+      startDate: params.startDate,
+      endDate: params.endDate,
     }));
   };
 
-  // Role Switcher - preserves real user identity when logged in
-  const handleSwitchRole = (newRole: Role) => {
-    if (currentUser) {
-      // Keep the real signed-in user's name, email, and id — only change the role
-      setCurrentUser({
-        ...currentUser,
-        role: newRole
-      });
-    } else {
-      // Fallback demo users only when not signed in
-      if (newRole === 'ADMIN') {
-        setCurrentUser({
-          id: 'user-admin',
-          email: 'admin@velocitydrive.com',
-          name: 'David Makinde',
-          role: 'ADMIN',
-          createdAt: new Date().toISOString()
-        });
-      } else {
-        setCurrentUser({
-          id: 'user-customer',
-          email: 'customer@velocitydrive.com',
-          name: 'Alex Rivera',
-          role: 'CUSTOMER',
-          createdAt: new Date().toISOString()
-        });
-      }
-    }
-
-    if (newRole === 'ADMIN') {
+  const handleAuthSuccess = async (user: User) => {
+    setCurrentUser(user);
+    await Promise.all([loadUserWorkspace(user), loadFleet(filters)]);
+    if (user.role === 'ADMIN' && !bookingContext) {
       setActiveView('admin-dashboard');
-    } else {
-      setActiveView('home');
     }
   };
 
-  // Booking confirmed handler
-  const handleBookingConfirmed = (newBooking: Booking) => {
-    setBookings((prev) => [newBooking, ...prev]);
+  const handleLogout = async () => {
+    await api.logout();
+    setCurrentUser(null);
+    setMyBookings([]);
+    setNotifications([]);
+    setAdminBookings([]);
+    setAdminCars([]);
+    setActiveView('home');
+    await loadFleet(filters);
   };
 
-  // Cancel reservation
-  const handleCancelBooking = (bookingId: string) => {
-    setBookings((prev) =>
-      prev.map((b) => (b.id === bookingId ? { ...b, status: 'CANCELLED' } : b))
-    );
+  const handleResetDemo = async () => {
+    const res = await api.resetDemoSandbox();
+    if (res.success) {
+      await Promise.all([loadUserWorkspace(currentUser), loadFleet(filters)]);
+    }
   };
 
-  // Admin Fleet Actions
-  const handleAddCar = (newCarData: Partial<Car>) => {
-    const createdCar: Car = {
-      id: `car-${Date.now()}`,
-      make: newCarData.make || 'Custom',
-      model: newCarData.model || 'GT',
-      year: newCarData.year || 2024,
-      category: newCarData.category || 'Sports',
-      pricePerDay: newCarData.pricePerDay || 300,
-      status: 'AVAILABLE',
-      transmission: 'AUTOMATIC',
-      fuelType: newCarData.fuelType || 'PETROL',
-      seats: newCarData.seats || 4,
-      horsepower: newCarData.horsepower || 450,
-      acceleration: newCarData.acceleration || '3.8s (0-60)',
-      mileageLimit: 'Unlimited',
-      rating: 5.0,
-      reviewCount: 0,
-      imageUrl: newCarData.imageUrl || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
-      images: [newCarData.imageUrl || 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80'],
-      features: ['Apple CarPlay', 'Leather Interior', 'Sport Mode'],
-      description: newCarData.description || 'Pristine luxury vehicle.',
-      location: 'Beverly Hills, CA'
-    };
-    setCars((prev) => [createdCar, ...prev]);
+  const handleBookingSuccess = async () => {
+    await Promise.all([loadUserWorkspace(currentUser), loadFleet(filters)]);
   };
 
-  const handleDeleteCar = (carId: string) => {
-    setCars((prev) => prev.filter((c) => c.id !== carId));
+  const handleCancelBooking = async (bookingId: string, reason?: string) => {
+    const res = await api.cancelBooking(bookingId, reason);
+    if (res.success) {
+      await Promise.all([loadUserWorkspace(currentUser), loadFleet(filters)]);
+    }
   };
 
-  const handleUpdateCarStatus = (carId: string, status: 'AVAILABLE' | 'RENTED' | 'MAINTENANCE') => {
-    setCars((prev) =>
-      prev.map((c) => (c.id === carId ? { ...c, status } : c))
-    );
+  const handleMarkNotificationRead = async (id?: string) => {
+    await api.markNotificationsRead(id);
+    const notifRes = await api.getNotifications();
+    if (notifRes.success) {
+      setNotifications(notifRes.data || []);
+    }
   };
 
-  const handleUpdateBookingStatus = (bookingId: string, status: any) => {
-    setBookings((prev) =>
-      prev.map((b) => (b.id === bookingId ? { ...b, status } : b))
-    );
-  };
+  const unreadNotifications = notifications.filter((n) => !n.read).length;
 
   return (
-    <div className="min-h-screen bg-obsidian-900 text-white flex flex-col justify-between">
-      
-      {/* Navbar */}
+    <div className="min-h-screen bg-obsidian-950 text-white flex flex-col justify-between">
       <Navbar
         currentUser={currentUser}
         activeView={activeView}
         setActiveView={setActiveView}
+        unreadNotifications={unreadNotifications}
         onOpenAuth={() => setIsAuthModalOpen(true)}
-        onLogout={() => {
-          setCurrentUser(null);
-          setActiveView('home');
+        onOpenNotifications={() => {
+          setCustomerTab('notifications');
+          setActiveView('my-bookings');
         }}
-        onSwitchRole={handleSwitchRole}
+        onOpenProfile={() => {
+          setCustomerTab('profile');
+          setActiveView('my-bookings');
+        }}
+        onResetDemo={handleResetDemo}
+        onLogout={handleLogout}
       />
 
-      {/* Main View Router */}
       <main className="grow">
         {activeView === 'home' && (
           <>
-            {/* Hero Section */}
-            <Hero onSearch={handleHeroSearch} />
+            <Hero
+              initialLocation={filters.location}
+              initialStartDate={filters.startDate}
+              initialEndDate={filters.endDate}
+              isSearching={carsLoading}
+              onSearch={handleHeroSearch}
+            />
 
-            {/* Fleet Catalog Section */}
-            <section id="fleet-catalog" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-              
-              <div className="mb-10 text-center sm:text-left">
-                <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold block mb-2">
-                  DISCOVER THE COLLECTION
-                </span>
-                <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-                  High-Performance Fleet
-                </h2>
-                <p className="text-sm text-zinc-400 mt-2 font-mono">
-                  Select your vehicle for instantaneous booking and concierge doorstep handover
+            {/* Fleet Catalog */}
+            <section
+              id="fleet-catalog"
+              className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20"
+            >
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                  <span className="text-[11px] uppercase font-mono tracking-[0.22em] text-emerald-400 font-bold block mb-2">
+                    DISCOVER THE COLLECTION
+                  </span>
+                  <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+                    Curated Performance Fleet
+                  </h2>
+                </div>
+                <p className="text-xs sm:text-sm text-zinc-400 max-w-md">
+                  Real-time US hub availability, transparent USD pricing, and instant or concierge-verified reservations.
                 </p>
               </div>
 
-              {/* Filters */}
               <CarFilters
                 filters={filters}
                 onChange={setFilters}
                 onReset={() => setFilters(initialFilters)}
-                totalCount={filteredCars.length}
+                totalCount={cars.length}
+                hasActiveDateSearch={hasActiveDateSearch}
               />
 
-              {/* Car Cards Grid */}
-              {filteredCars.length === 0 ? (
-                <div className="bg-obsidian-850 border border-white/10 rounded-3xl p-16 text-center max-w-lg mx-auto">
-                  <h3 className="text-lg font-bold text-white mb-2">No Vehicles Match Criteria</h3>
-                  <p className="text-xs text-zinc-400 mb-6">
-                    Try loosening your price filters or search terms to see available vehicles.
+              {carsLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div
+                      key={n}
+                      className="h-96 rounded-2xl bg-obsidian-850 border border-white/10 animate-pulse"
+                    />
+                  ))}
+                </div>
+              ) : cars.length === 0 ? (
+                <div className="bg-obsidian-850 border border-white/10 rounded-3xl p-12 sm:p-16 text-center max-w-lg mx-auto">
+                  <h3 className="text-lg font-bold text-white mb-2">
+                    No Matching Vehicles Available
+                  </h3>
+                  <p className="text-xs sm:text-sm text-zinc-400 mb-6 leading-relaxed">
+                    Try expanding to All US Rental Hubs, adjusting your rental dates, or loosening your price and powertrain filters.
                   </p>
                   <button
+                    type="button"
                     onClick={() => setFilters(initialFilters)}
-                    className="px-6 py-2.5 rounded-xl bg-emerald-500 text-obsidian-900 font-bold text-xs uppercase"
+                    className="min-h-[42px] px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-bold text-xs uppercase tracking-wider"
                   >
                     Reset All Filters
                   </button>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {filteredCars.map((car) => (
+                  {cars.map((car) => (
                     <CarCard
                       key={car.id}
                       car={car}
                       onSelect={(c) => setDetailsCar(c)}
-                      onBookNow={(c) => setBookingCar(c)}
+                      onBookNow={(c) =>
+                        setBookingContext({
+                          car: c,
+                          startDate: filters.startDate || undefined,
+                          endDate: filters.endDate || undefined,
+                        })
+                      }
                     />
                   ))}
                 </div>
               )}
-
             </section>
 
-            {/* Why Choose Us */}
+            {/* Editorial Contrast Section */}
+            <HowItWorks />
+
+            {/* Standards */}
             <WhyChooseUs />
           </>
         )}
 
-        {/* User Bookings View */}
-        {activeView === 'my-bookings' && (
+        {activeView === 'my-bookings' && currentUser && (
           <UserDashboard
+            user={currentUser}
+            bookings={myBookings}
+            notifications={notifications}
+            activeTab={customerTab}
+            setActiveTab={setCustomerTab}
             onBackToFleet={() => setActiveView('home')}
-            bookings={bookings}
             onCancelBooking={handleCancelBooking}
+            onMarkNotificationRead={handleMarkNotificationRead}
+            onProfileUpdated={(updatedUser) => setCurrentUser(updatedUser)}
+            onResetDemo={currentUser.isDemo ? handleResetDemo : undefined}
           />
         )}
 
-        {/* Admin Command Center View */}
-        {activeView === 'admin-dashboard' && (
+        {activeView === 'admin-dashboard' && currentUser?.role === 'ADMIN' && (
           <AdminDashboard
-            cars={cars}
-            bookings={bookings}
-            stats={stats}
+            isDemoSandbox={isAdminDemoSandbox}
+            cars={adminCars}
+            bookings={adminBookings}
+            stats={adminStats}
+            approvalSettings={approvalSettings}
             onBackToFleet={() => setActiveView('home')}
-            onAddCar={handleAddCar}
-            onDeleteCar={handleDeleteCar}
-            onUpdateCarStatus={handleUpdateCarStatus}
-            onUpdateBookingStatus={handleUpdateBookingStatus}
+            onAddCar={async (newCar) => {
+              const res = await api.createCar(newCar);
+              if (res.success) {
+                await Promise.all([loadUserWorkspace(currentUser), loadFleet(filters)]);
+              }
+              return res;
+            }}
+            onUpdateCar={async (carId, updates) => {
+              const res = await api.updateCar(carId, updates);
+              if (res.success) {
+                await Promise.all([loadUserWorkspace(currentUser), loadFleet(filters)]);
+              }
+              return res;
+            }}
+            onDeleteCar={async (carId) => {
+              const res = await api.deleteCar(carId);
+              if (res.success) {
+                await Promise.all([loadUserWorkspace(currentUser), loadFleet(filters)]);
+              }
+              return res;
+            }}
+            onUpdateBookingStatus={async (bookingId, status, reason) => {
+              const res = await api.updateBookingStatus(
+                bookingId,
+                status as BookingStatus,
+                reason
+              );
+              if (res.success) {
+                await Promise.all([loadUserWorkspace(currentUser), loadFleet(filters)]);
+              }
+              return res;
+            }}
+            onModifyBooking={async (bookingId, updates) => {
+              const res = await api.modifyBooking(bookingId, updates);
+              if (res.success) {
+                await Promise.all([loadUserWorkspace(currentUser), loadFleet(filters)]);
+              }
+              return res;
+            }}
+            onUpdateApprovalSettings={async (settings) => {
+              const res = await api.updateApprovalSettings(settings);
+              if (res.success) {
+                await loadUserWorkspace(currentUser);
+              }
+              return res;
+            }}
+            onResetDemo={isAdminDemoSandbox ? handleResetDemo : undefined}
           />
         )}
       </main>
 
-      {/* Footer */}
-      <Footer />
-
-      {/* Car Details Modal */}
-      <CarDetailsModal
-        car={detailsCar}
-        onClose={() => setDetailsCar(null)}
-        onBookNow={(c) => {
-          setDetailsCar(null);
-          setBookingCar(c);
+      <Footer
+        onSelectCategory={(category) => {
+          setActiveView('home');
+          setFilters((prev) => ({ ...prev, category }));
+        }}
+        onSelectLocation={(location) => {
+          setActiveView('home');
+          setFilters((prev) => ({ ...prev, location }));
         }}
       />
 
-      {/* Booking Modal */}
-      <BookingModal
-        car={bookingCar}
-        onClose={() => setBookingCar(null)}
-        onSuccess={handleBookingConfirmed}
-        userEmail={currentUser?.email}
-        userName={currentUser?.name}
+      <CarDetailsModal
+        car={detailsCar}
+        initialStartDate={filters.startDate || undefined}
+        initialEndDate={filters.endDate || undefined}
+        onClose={() => setDetailsCar(null)}
+        onBookNow={(c, dates) => {
+          setDetailsCar(null);
+          setBookingContext({
+            car: c,
+            startDate: dates.startDate,
+            endDate: dates.endDate,
+          });
+        }}
       />
 
-      {/* Auth Modal */}
+      <BookingModal
+        car={bookingContext?.car || null}
+        currentUser={currentUser}
+        initialStartDate={bookingContext?.startDate}
+        initialEndDate={bookingContext?.endDate}
+        initialLocation={filters.location}
+        onClose={() => setBookingContext(null)}
+        onRequireAuth={() => setIsAuthModalOpen(true)}
+        onSuccess={handleBookingSuccess}
+        onGoToDashboard={() => {
+          setCustomerTab('reservations');
+          setActiveView('my-bookings');
+        }}
+      />
+
       <AuthModal
         isOpen={isAuthModalOpen}
         onClose={() => setIsAuthModalOpen(false)}
-        onAuthSuccess={(user) => {
-          setCurrentUser(user);
-          if (user.role === 'ADMIN') {
-            setActiveView('admin-dashboard');
-          }
-        }}
+        onAuthSuccess={handleAuthSuccess}
       />
-
     </div>
   );
 }

@@ -4,50 +4,52 @@ import { ShieldCheck, Zap, Headphones, Sparkles, Key, DollarSign } from 'lucide-
 export const WhyChooseUs: React.FC = () => {
   const perks = [
     {
-      icon: <Sparkles className="w-6 h-6 text-emerald-400" />,
-      title: 'Pristine Exotic Fleet',
-      desc: 'Every vehicle undergoes a 120-point mechanical and aesthetic inspection before delivery.'
+      icon: <Sparkles className="w-5 h-5 text-emerald-400" />,
+      title: '120-Point Concierge Inspection',
+      desc: 'Every exotic and electric vehicle undergoes mechanical, battery, tire, and detailing verification before handover.',
     },
     {
-      icon: <DollarSign className="w-6 h-6 text-emerald-400" />,
-      title: 'Zero Hidden Fees',
-      desc: 'Transparent pricing with all taxes, standard insurance, and mileage clearly stated upfront.'
+      icon: <DollarSign className="w-5 h-5 text-emerald-400" />,
+      title: 'Transparent USD Pricing',
+      desc: 'Daily rates, protection tiers, optional extras, and taxes are itemized clearly before you authorize any reservation.',
     },
     {
-      icon: <Key className="w-6 h-6 text-emerald-400" />,
-      title: 'Doorstep Concierge Delivery',
-      desc: 'Have your vehicle delivered directly to your home, office, hotel, or private airport hangar.'
+      icon: <Key className="w-5 h-5 text-emerald-400" />,
+      title: 'White-Glove Doorstep Delivery',
+      desc: 'Collect at our flagship metropolitan hubs or request private delivery to your hotel, residence, or aviation terminal.',
     },
     {
-      icon: <ShieldCheck className="w-6 h-6 text-emerald-400" />,
-      title: 'Comprehensive Coverage',
-      desc: 'Premium zero-excess protection tiers giving you absolute peace of mind on every journey.'
+      icon: <ShieldCheck className="w-5 h-5 text-emerald-400" />,
+      title: 'Zero-Excess Protection Options',
+      desc: 'Choose between Basic included coverage, Standard protection, or Premium Zero-Excess coverage for complete peace of mind.',
     },
     {
-      icon: <Zap className="w-6 h-6 text-emerald-400" />,
-      title: 'Instant Reservation & Keyless',
-      desc: 'Book in 60 seconds with instant digital confirmation and optional app-based keyless entry.'
+      icon: <Zap className="w-5 h-5 text-emerald-400" />,
+      title: 'Hybrid Approval Protection',
+      desc: 'Eligible trips confirm immediately while flagship exotics and custom deliveries receive rapid concierge review.',
     },
     {
-      icon: <Headphones className="w-6 h-6 text-emerald-400" />,
-      title: '24/7 Roadside Concierge',
-      desc: 'Dedicated round-the-clock roadside assistance and concierge support anywhere in the country.'
-    }
+      icon: <Headphones className="w-5 h-5 text-emerald-400" />,
+      title: '24/7 US Concierge Support',
+      desc: 'Dedicated roadside assistance and route support across Beverly Hills, San Francisco, Miami, New York, and partner hubs.',
+    },
   ];
 
   return (
-    <section id="why-us" className="py-24 bg-obsidian-900 border-t border-white/10">
+    <section
+      id="why-us"
+      className="py-20 sm:py-24 bg-obsidian-900 border-t border-white/10"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <span className="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold block mb-2">
-            WHY VELOCITY DRIVE
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <span className="text-[11px] uppercase font-mono tracking-[0.22em] text-emerald-400 font-bold block mb-2">
+            THE VELOCITY STANDARD
           </span>
-          <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-            Redefining the Luxury Rental Experience
+          <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
+            Designed Around Discerning Drivers
           </h2>
           <p className="text-sm sm:text-base text-zinc-400 mt-4 leading-relaxed">
-            Crafted for enthusiasts and professionals who demand automotive perfection and effortless booking.
+            Built for automotive purists and executive travelers who expect immaculate hardware and seamless logistics.
           </p>
         </div>
 
@@ -55,23 +57,19 @@ export const WhyChooseUs: React.FC = () => {
           {perks.map((p, idx) => (
             <div
               key={idx}
-              className="p-8 rounded-2xl bg-obsidian-850 border border-white/10 hover:border-emerald-500/40 transition-all duration-300 group hover:-translate-y-1 hover:shadow-xl hover:shadow-emerald-500/5"
+              className="p-7 rounded-2xl bg-obsidian-850 border border-white/10 hover:border-emerald-500/40 transition-all duration-300 group"
             >
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform">
+              <div className="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center mb-5 group-hover:bg-emerald-500/15 transition-colors">
                 {p.icon}
               </div>
-              <h3 className="text-lg font-bold text-white mb-2 group-hover:text-emerald-400 transition-colors">
+              <h3 className="text-base font-bold text-white mb-2 group-hover:text-emerald-300 transition-colors">
                 {p.title}
               </h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                {p.desc}
-              </p>
+              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">{p.desc}</p>
             </div>
           ))}
         </div>
-
       </div>
     </section>
   );
 };
-

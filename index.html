@@ -1,16 +1,20 @@
 <!DOCTYPE html>
 <html lang="en" class="dark scroll-smooth">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VelocityDrive | Modern Luxury & Exotic Car Rental Platform</title>
-  <meta name="description" content="Experience premier luxury, sports, and electric car rentals with instant confirmation, full telemetry specs, and transparent pricing.">
-  
+  <meta name="description"
+    content="Experience premier luxury, sports, and electric car rentals with instant confirmation, full telemetry specs, and transparent pricing.">
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -39,7 +43,7 @@
       }
     };
   </script>
-  
+
   <!-- Lucide Icons CDN -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -50,49 +54,59 @@
       font-family: 'Plus Jakarta Sans', sans-serif;
       overflow-x: hidden;
     }
+
     ::selection {
       background: #10b981;
       color: #0b0d0f;
     }
+
     /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 7px;
       height: 7px;
     }
+
     ::-webkit-scrollbar-track {
       background: #0b0d0f;
     }
+
     ::-webkit-scrollbar-thumb {
       background: #1f2937;
       border-radius: 4px;
     }
+
     ::-webkit-scrollbar-thumb:hover {
       background: #10b981;
     }
+
     .glass-nav {
       background: rgba(11, 13, 15, 0.82);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
     }
+
     .glass-card {
       background: rgba(17, 20, 24, 0.88);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
+
     .glass-card:hover {
       border-color: rgba(16, 185, 129, 0.35);
     }
   </style>
 </head>
+
 <body class="min-h-screen flex flex-col justify-between selection:bg-emerald-500 selection:text-obsidian-900">
 
   <!-- ================= TOP NAVIGATION BAR ================= -->
   <header class="sticky top-0 z-40 w-full glass-nav border-b border-white/10 transition-all">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      
+
       <!-- Logo -->
       <div onclick="switchView('home')" class="flex items-center gap-3 cursor-pointer group">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-0.5 shadow-lg shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transition-all">
+        <div
+          class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-0.5 shadow-lg shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transition-all">
           <div class="w-full h-full bg-obsidian-900 rounded-[10px] flex items-center justify-center">
             <i data-lucide="car" class="w-6 h-6 text-emerald-400 group-hover:scale-110 transition-transform"></i>
           </div>
@@ -102,13 +116,15 @@
             <span class="font-extrabold text-xl tracking-tight text-white">VELOCITY</span>
             <span class="font-extrabold text-xl tracking-tight text-emerald-400">DRIVE</span>
           </div>
-          <span class="text-[10px] font-mono tracking-widest text-zinc-400 uppercase block -mt-1">PREMIER EXOTIC FLEET</span>
+          <span class="text-[10px] font-mono tracking-widest text-zinc-400 uppercase block -mt-1">PREMIER EXOTIC
+            FLEET</span>
         </div>
       </div>
 
       <!-- Clean, Non-wrapping Desktop Nav Links -->
       <nav class="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium">
-        <button onclick="switchView('home')" id="nav-fleet" class="whitespace-nowrap text-emerald-400 font-semibold hover:text-emerald-300 transition-colors">
+        <button onclick="switchView('home')" id="nav-fleet"
+          class="whitespace-nowrap text-emerald-400 font-semibold hover:text-emerald-300 transition-colors">
           Fleet
         </button>
         <a href="#how-it-works" class="whitespace-nowrap text-zinc-300 hover:text-emerald-400 transition-colors">
@@ -117,12 +133,15 @@
         <a href="#why-us" class="whitespace-nowrap text-zinc-300 hover:text-emerald-400 transition-colors">
           Why Us
         </a>
-        <button onclick="switchView('my-bookings')" id="nav-bookings" class="whitespace-nowrap flex items-center gap-2 text-zinc-300 hover:text-emerald-400 transition-colors">
+        <button onclick="switchView('my-bookings')" id="nav-bookings"
+          class="whitespace-nowrap flex items-center gap-2 text-zinc-300 hover:text-emerald-400 transition-colors">
           <i data-lucide="calendar" class="w-4 h-4 text-emerald-400"></i>
           <span>My Bookings</span>
-          <span id="booking-badge" class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-mono font-bold">2</span>
+          <span id="booking-badge"
+            class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-mono font-bold">2</span>
         </button>
-        <button onclick="switchView('admin-dashboard')" id="nav-admin" class="hidden whitespace-nowrap items-center gap-2 text-amber-400 hover:text-amber-300 transition-colors">
+        <button onclick="switchView('admin-dashboard')" id="nav-admin"
+          class="hidden whitespace-nowrap items-center gap-2 text-amber-400 hover:text-amber-300 transition-colors">
           <i data-lucide="shield" class="w-4 h-4"></i>
           <span>Admin Command</span>
         </button>
@@ -130,37 +149,30 @@
 
       <!-- Right Controls: Sleek Role Switcher & Unified Interactive User Card -->
       <div class="flex items-center gap-3.5">
-        
+
         <!-- Subtle Vertical Separator -->
         <div class="hidden lg:block h-5 w-px bg-white/10"></div>
 
         <!-- Sleek Minimalist Role Switcher -->
-        <div class="hidden lg:inline-flex items-center bg-white/[0.03] border border-white/10 rounded-full p-0.5 text-xs">
-          <button
-            id="role-customer-btn"
-            onclick="setRole('CUSTOMER')"
-            class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all bg-white/10 text-white shadow-sm"
-          >
+        <div
+          class="hidden lg:inline-flex items-center bg-white/[0.03] border border-white/10 rounded-full p-0.5 text-xs">
+          <button id="role-customer-btn" onclick="setRole('CUSTOMER')"
+            class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all bg-white/10 text-white shadow-sm">
             <span id="role-customer-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
             <span>Customer</span>
           </button>
-          <button
-            id="role-admin-btn"
-            onclick="setRole('ADMIN')"
-            class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all text-zinc-400 hover:text-white"
-          >
+          <button id="role-admin-btn" onclick="setRole('ADMIN')"
+            class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-all text-zinc-400 hover:text-white">
             <span id="role-admin-dot" class="w-1.5 h-1.5 rounded-full bg-transparent"></span>
             <span>Admin</span>
           </button>
         </div>
 
         <!-- Unified Interactive User Card (No duplicate user buttons) -->
-        <button
-          onclick="openAuthModal()"
-          title="Account Settings / Switch Demo User"
-          class="flex items-center gap-2 bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/20 border border-white/10 rounded-xl px-3 py-1.5 h-9 transition-all active:scale-95 group"
-        >
-          <div id="user-avatar-initial" class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0 group-hover:scale-105 transition-transform">
+        <button onclick="openAuthModal()" title="Account Settings / Switch Demo User"
+          class="flex items-center gap-2 bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/20 border border-white/10 rounded-xl px-3 py-1.5 h-9 transition-all active:scale-95 group">
+          <div id="user-avatar-initial"
+            class="w-6 h-6 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-xs shrink-0 group-hover:scale-105 transition-transform">
             A
           </div>
           <div class="hidden sm:block text-left text-xs">
@@ -170,12 +182,9 @@
         </button>
 
         <!-- Mobile Hamburger Menu Button -->
-        <button
-          id="mobile-menu-btn"
-          onclick="toggleMobileMenu()"
+        <button id="mobile-menu-btn" onclick="toggleMobileMenu()"
           class="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] text-zinc-300 hover:text-white border border-white/10 transition-colors active:scale-95"
-          aria-label="Toggle navigation menu"
-        >
+          aria-label="Toggle navigation menu">
           <i id="mobile-menu-icon" data-lucide="menu" class="w-5 h-5"></i>
         </button>
 
@@ -183,45 +192,35 @@
     </div>
 
     <!-- Mobile Navigation Drawer -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-white/10 bg-obsidian-900/98 backdrop-blur-2xl px-4 py-5 space-y-4">
+    <div id="mobile-menu"
+      class="hidden md:hidden border-t border-white/10 bg-obsidian-900/98 backdrop-blur-2xl px-4 py-5 space-y-4">
       <div class="space-y-1 text-sm font-medium">
-        <button
-          onclick="switchView('home'); toggleMobileMenu(false);"
-          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-emerald-400 bg-emerald-500/10 border border-emerald-500/20"
-        >
+        <button onclick="switchView('home'); toggleMobileMenu(false);"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
           <i data-lucide="car" class="w-4 h-4"></i>
           <span>Fleet Catalog</span>
         </button>
-        <a
-          href="#how-it-works"
-          onclick="toggleMobileMenu(false);"
-          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-zinc-300 hover:text-white hover:bg-white/5"
-        >
+        <a href="#how-it-works" onclick="toggleMobileMenu(false);"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-zinc-300 hover:text-white hover:bg-white/5">
           <i data-lucide="help-circle" class="w-4 h-4 text-emerald-400"></i>
           <span>How It Works</span>
         </a>
-        <a
-          href="#why-us"
-          onclick="toggleMobileMenu(false);"
-          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-zinc-300 hover:text-white hover:bg-white/5"
-        >
+        <a href="#why-us" onclick="toggleMobileMenu(false);"
+          class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-zinc-300 hover:text-white hover:bg-white/5">
           <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
           <span>Why Velocity</span>
         </a>
-        <button
-          onclick="switchView('my-bookings'); toggleMobileMenu(false);"
-          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-zinc-300 hover:text-white hover:bg-white/5"
-        >
+        <button onclick="switchView('my-bookings'); toggleMobileMenu(false);"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-zinc-300 hover:text-white hover:bg-white/5">
           <div class="flex items-center gap-3">
             <i data-lucide="calendar" class="w-4 h-4 text-emerald-400"></i>
             <span>My Bookings</span>
           </div>
-          <span id="mobile-booking-badge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-mono font-bold">2</span>
+          <span id="mobile-booking-badge"
+            class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-mono font-bold">2</span>
         </button>
-        <button
-          onclick="switchView('admin-dashboard'); toggleMobileMenu(false);"
-          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-amber-400 hover:text-amber-300 hover:bg-amber-400/10"
-        >
+        <button onclick="switchView('admin-dashboard'); toggleMobileMenu(false);"
+          class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-amber-400 hover:text-amber-300 hover:bg-amber-400/10">
           <i data-lucide="shield" class="w-4 h-4"></i>
           <span>Admin Command Center</span>
         </button>
@@ -229,18 +228,15 @@
 
       <!-- Mobile Demo Role Switcher -->
       <div class="pt-3 border-t border-white/10">
-        <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block mb-2 font-bold">Switch Demo Perspective:</span>
+        <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 block mb-2 font-bold">Switch Demo
+          Perspective:</span>
         <div class="grid grid-cols-2 gap-2 text-xs">
-          <button
-            onclick="setRole('CUSTOMER'); toggleMobileMenu(false);"
-            class="py-2 px-3 rounded-xl bg-emerald-500 text-obsidian-900 font-bold text-center"
-          >
+          <button onclick="setRole('CUSTOMER'); toggleMobileMenu(false);"
+            class="py-2 px-3 rounded-xl bg-emerald-500 text-obsidian-900 font-bold text-center">
             Customer
           </button>
-          <button
-            onclick="setRole('ADMIN'); toggleMobileMenu(false);"
-            class="py-2 px-3 rounded-xl bg-obsidian-800 border border-white/10 hover:border-amber-400/40 text-amber-400 font-bold text-center"
-          >
+          <button onclick="setRole('ADMIN'); toggleMobileMenu(false);"
+            class="py-2 px-3 rounded-xl bg-obsidian-800 border border-white/10 hover:border-amber-400/40 text-amber-400 font-bold text-center">
             Admin
           </button>
         </div>
@@ -253,25 +249,27 @@
 
     <!-- VIEW 1: HOME (HERO + FILTERS + FLEET CATALOG) -->
     <div id="view-home">
-      
+
       <!-- HERO SECTION -->
       <section class="relative min-h-[85vh] flex flex-col justify-center items-center overflow-hidden pt-8 pb-20">
         <!-- Background Imagery -->
         <div class="absolute inset-0 z-0">
-          <img
-            src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2000&q=80"
+          <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2000&q=80"
             alt="Porsche Luxury Car"
-            class="w-full h-full object-cover object-center filter brightness-[0.25] scale-105"
-          />
+            class="w-full h-full object-cover object-center filter brightness-[0.25] scale-105" />
           <div class="absolute inset-0 bg-gradient-to-t from-obsidian-900 via-obsidian-900/60 to-transparent"></div>
-          <div class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[450px] bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none"></div>
+          <div
+            class="absolute -top-32 left-1/2 -translate-x-1/2 w-[700px] h-[450px] bg-emerald-500/10 rounded-full blur-[140px] pointer-events-none">
+          </div>
         </div>
 
         <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center mt-6">
-          
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md mb-6">
+
+          <div
+            class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md mb-6">
             <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
-            <span class="text-xs uppercase tracking-widest font-mono text-emerald-400 font-bold">PREMIER EXOTIC & ELECTRIC FLEET</span>
+            <span class="text-xs uppercase tracking-widest font-mono text-emerald-400 font-bold">PREMIER EXOTIC &
+              ELECTRIC FLEET</span>
           </div>
 
           <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-[1.1] mb-6">
@@ -282,20 +280,25 @@
           </h1>
 
           <p class="text-base sm:text-xl text-zinc-300 max-w-2xl mx-auto mb-10 font-light leading-relaxed">
-            From 1,020 HP silent electric hyper-acceleration to handcrafted AMG V8 thunder. Instant reservations, zero hidden fees, and white-glove doorstep delivery.
+            From 1,020 HP silent electric hyper-acceleration to handcrafted AMG V8 thunder. Instant reservations, zero
+            hidden fees, and white-glove doorstep delivery.
           </p>
 
           <!-- Quick Booking Bar Widget -->
-          <div class="w-full max-w-4xl mx-auto bg-obsidian-850/90 border border-white/15 rounded-2xl p-4 sm:p-6 backdrop-blur-2xl shadow-2xl shadow-black/80">
+          <div
+            class="w-full max-w-4xl mx-auto bg-obsidian-850/90 border border-white/15 rounded-2xl p-4 sm:p-6 backdrop-blur-2xl shadow-2xl shadow-black/80">
             <form onsubmit="handleHeroSearch(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              
+
               <!-- Location -->
-              <div class="text-left bg-obsidian-800/80 border border-white/10 rounded-xl p-3 focus-within:border-emerald-500 transition-colors">
-                <label class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-1 flex items-center gap-1.5">
+              <div
+                class="text-left bg-obsidian-800/80 border border-white/10 rounded-xl p-3 focus-within:border-emerald-500 transition-colors">
+                <label
+                  class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-1 flex items-center gap-1.5">
                   <i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
                   Pick-up Location
                 </label>
-                <select id="hero-location" class="w-full bg-transparent text-white font-medium text-sm focus:outline-none cursor-pointer">
+                <select id="hero-location"
+                  class="w-full bg-transparent text-white font-medium text-sm focus:outline-none cursor-pointer">
                   <option value="Beverly Hills, CA" class="bg-obsidian-900">Beverly Hills, CA</option>
                   <option value="San Francisco, CA" class="bg-obsidian-900">San Francisco, CA</option>
                   <option value="Miami, FL" class="bg-obsidian-900">Miami, FL</option>
@@ -305,26 +308,33 @@
               </div>
 
               <!-- Pick-up Date -->
-              <div class="text-left bg-obsidian-800/80 border border-white/10 rounded-xl p-3 focus-within:border-emerald-500 transition-colors">
-                <label class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-1 flex items-center gap-1.5">
+              <div
+                class="text-left bg-obsidian-800/80 border border-white/10 rounded-xl p-3 focus-within:border-emerald-500 transition-colors">
+                <label
+                  class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-1 flex items-center gap-1.5">
                   <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-400"></i>
                   Pick-up Date
                 </label>
-                <input type="date" id="hero-start-date" class="w-full bg-transparent text-white font-medium text-sm focus:outline-none">
+                <input type="date" id="hero-start-date"
+                  class="w-full bg-transparent text-white font-medium text-sm focus:outline-none">
               </div>
 
               <!-- Return Date -->
-              <div class="text-left bg-obsidian-800/80 border border-white/10 rounded-xl p-3 focus-within:border-emerald-500 transition-colors">
-                <label class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-1 flex items-center gap-1.5">
+              <div
+                class="text-left bg-obsidian-800/80 border border-white/10 rounded-xl p-3 focus-within:border-emerald-500 transition-colors">
+                <label
+                  class="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block mb-1 flex items-center gap-1.5">
                   <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-400"></i>
                   Return Date
                 </label>
-                <input type="date" id="hero-end-date" class="w-full bg-transparent text-white font-medium text-sm focus:outline-none">
+                <input type="date" id="hero-end-date"
+                  class="w-full bg-transparent text-white font-medium text-sm focus:outline-none">
               </div>
 
               <!-- Search Button -->
               <div class="flex flex-col justify-end">
-                <button type="submit" class="w-full h-[52px] rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-obsidian-900 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 group active:scale-95">
+                <button type="submit"
+                  class="w-full h-[52px] rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-obsidian-900 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 group active:scale-95">
                   <i data-lucide="search" class="w-4 h-4 text-obsidian-900"></i>
                   <span>Search Fleet</span>
                   <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
@@ -333,7 +343,8 @@
 
             </form>
 
-            <div class="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between text-xs text-zinc-400 px-1 gap-2">
+            <div
+              class="mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between text-xs text-zinc-400 px-1 gap-2">
               <span class="flex items-center gap-1.5">
                 <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
                 Comprehensive Coverage Included
@@ -355,27 +366,26 @@
 
       <!-- FLEET CATALOG SECTION -->
       <section id="fleet-catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        
+
         <div class="mb-10 text-center sm:text-left">
-          <span class="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold block mb-2">DISCOVER THE FLEET</span>
+          <span class="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold block mb-2">DISCOVER THE
+            FLEET</span>
           <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">Handcrafted & Exotic Collection</h2>
-          <p class="text-xs sm:text-sm text-zinc-400 font-mono mt-1">Select your vehicle for instantaneous booking and concierge doorstep handover</p>
+          <p class="text-xs sm:text-sm text-zinc-400 font-mono mt-1">Select your vehicle for instantaneous booking and
+            concierge doorstep handover</p>
         </div>
 
         <!-- SEARCH & MULTI-FILTERS COMPONENT -->
-        <div class="bg-obsidian-850 border border-white/10 rounded-2xl p-6 backdrop-blur-xl mb-10 shadow-xl shadow-black/40">
-          
+        <div
+          class="bg-obsidian-850 border border-white/10 rounded-2xl p-6 backdrop-blur-xl mb-10 shadow-xl shadow-black/40">
+
           <!-- Top Row: Search and Sort -->
           <div class="flex flex-col md:flex-row gap-4 items-center justify-between mb-6">
             <div class="relative w-full md:max-w-md">
               <i data-lucide="search" class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400"></i>
-              <input
-                type="text"
-                id="search-input"
-                oninput="handleSearchChange(this.value)"
+              <input type="text" id="search-input" oninput="handleSearchChange(this.value)"
                 placeholder="Search by make or model (Porsche, Tesla, AMG, Audi)..."
-                class="w-full bg-obsidian-800 border border-white/10 rounded-xl pl-11 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors"
-              />
+                class="w-full bg-obsidian-800 border border-white/10 rounded-xl pl-11 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-500 transition-colors" />
             </div>
 
             <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
@@ -385,7 +395,8 @@
 
               <div class="flex items-center gap-2">
                 <span class="text-xs text-zinc-400 font-mono uppercase">Sort:</span>
-                <select id="sort-select" onchange="handleSortChange(this.value)" class="bg-obsidian-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer">
+                <select id="sort-select" onchange="handleSortChange(this.value)"
+                  class="bg-obsidian-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer">
                   <option value="recommended">Recommended</option>
                   <option value="price-asc">Price: Low to High</option>
                   <option value="price-desc">Price: High to Low</option>
@@ -408,26 +419,21 @@
                 <span class="text-xs font-mono uppercase text-zinc-400">Max Daily Rate:</span>
                 <span id="price-display" class="text-xs font-bold text-emerald-400">$500/day</span>
               </div>
-              <input
-                type="range"
-                id="price-range"
-                min="100"
-                max="500"
-                step="20"
-                value="500"
+              <input type="range" id="price-range" min="100" max="500" step="20" value="500"
                 oninput="handlePriceChange(this.value)"
-                class="w-full accent-emerald-500 bg-obsidian-800 rounded-lg cursor-pointer"
-              />
+                class="w-full accent-emerald-500 bg-obsidian-800 rounded-lg cursor-pointer" />
             </div>
 
             <!-- Transmission -->
             <div>
               <label class="text-xs font-mono uppercase text-zinc-400 block mb-2">Transmission:</label>
               <div class="grid grid-cols-2 gap-2">
-                <button id="trans-auto-btn" onclick="toggleTransmission('AUTOMATIC')" class="py-1.5 px-3 rounded-lg text-xs font-medium border border-white/10 bg-obsidian-800 text-zinc-400 hover:text-white transition-colors">
+                <button id="trans-auto-btn" onclick="toggleTransmission('AUTOMATIC')"
+                  class="py-1.5 px-3 rounded-lg text-xs font-medium border border-white/10 bg-obsidian-800 text-zinc-400 hover:text-white transition-colors">
                   Automatic
                 </button>
-                <button id="trans-manual-btn" onclick="toggleTransmission('MANUAL')" class="py-1.5 px-3 rounded-lg text-xs font-medium border border-white/10 bg-obsidian-800 text-zinc-400 hover:text-white transition-colors">
+                <button id="trans-manual-btn" onclick="toggleTransmission('MANUAL')"
+                  class="py-1.5 px-3 rounded-lg text-xs font-medium border border-white/10 bg-obsidian-800 text-zinc-400 hover:text-white transition-colors">
                   Manual
                 </button>
               </div>
@@ -436,7 +442,8 @@
             <!-- Fuel Type -->
             <div>
               <label class="text-xs font-mono uppercase text-zinc-400 block mb-2">Fuel Type:</label>
-              <select id="fuel-select" onchange="handleFuelChange(this.value)" class="w-full bg-obsidian-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <select id="fuel-select" onchange="handleFuelChange(this.value)"
+                class="w-full bg-obsidian-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
                 <option value="ALL">All Fuel Types</option>
                 <option value="ELECTRIC">Electric Only (EV)</option>
                 <option value="HYBRID">Hybrid</option>
@@ -446,7 +453,8 @@
 
             <!-- Reset Filters -->
             <div class="flex justify-end">
-              <button onclick="resetFilters()" class="w-full py-2 px-4 rounded-xl border border-white/10 hover:border-red-400/50 bg-obsidian-800 hover:bg-red-500/10 text-zinc-400 hover:text-red-400 text-xs font-medium flex items-center justify-center gap-2 transition-all">
+              <button onclick="resetFilters()"
+                class="w-full py-2 px-4 rounded-xl border border-white/10 hover:border-red-400/50 bg-obsidian-800 hover:bg-red-500/10 text-zinc-400 hover:text-red-400 text-xs font-medium flex items-center justify-center gap-2 transition-all">
                 <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                 Reset All Filters
               </button>
@@ -461,11 +469,14 @@
         </div>
 
         <!-- Empty State -->
-        <div id="no-cars-msg" class="hidden bg-obsidian-850 border border-white/10 rounded-3xl p-16 text-center max-w-lg mx-auto">
+        <div id="no-cars-msg"
+          class="hidden bg-obsidian-850 border border-white/10 rounded-3xl p-16 text-center max-w-lg mx-auto">
           <i data-lucide="car" class="w-12 h-12 text-zinc-600 mx-auto mb-4"></i>
           <h3 class="text-lg font-bold text-white mb-2">No Vehicles Match Criteria</h3>
-          <p class="text-xs text-zinc-400 mb-6">Try loosening your max price or clearing search keywords to view the fleet.</p>
-          <button onclick="resetFilters()" class="px-6 py-2.5 rounded-xl bg-emerald-500 text-obsidian-900 font-bold text-xs uppercase">
+          <p class="text-xs text-zinc-400 mb-6">Try loosening your max price or clearing search keywords to view the
+            fleet.</p>
+          <button onclick="resetFilters()"
+            class="px-6 py-2.5 rounded-xl bg-emerald-500 text-obsidian-900 font-bold text-xs uppercase">
             Reset Filters
           </button>
         </div>
@@ -476,34 +487,45 @@
       <section id="why-us" class="py-24 bg-obsidian-900 border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center max-w-3xl mx-auto mb-16">
-            <span class="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold block mb-2">WHY VELOCITY DRIVE</span>
+            <span class="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold block mb-2">WHY VELOCITY
+              DRIVE</span>
             <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">Redefining Automotive Hospitality</h2>
-            <p class="text-xs sm:text-sm text-zinc-400 mt-3">Precision performance, keyless convenience, and total peace of mind on every mile.</p>
+            <p class="text-xs sm:text-sm text-zinc-400 mt-3">Precision performance, keyless convenience, and total peace
+              of mind on every mile.</p>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div class="p-8 rounded-2xl bg-obsidian-850 border border-white/10 hover:border-emerald-500/40 transition-all">
-              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
+            <div
+              class="p-8 rounded-2xl bg-obsidian-850 border border-white/10 hover:border-emerald-500/40 transition-all">
+              <div
+                class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
                 <i data-lucide="sparkles" class="w-6 h-6 text-emerald-400"></i>
               </div>
               <h3 class="text-lg font-bold text-white mb-2">Pristine Exotic Fleet</h3>
-              <p class="text-xs text-zinc-400 leading-relaxed">Each supercar and luxury SUV receives a 120-point mechanical inspection and showroom detailing before delivery.</p>
+              <p class="text-xs text-zinc-400 leading-relaxed">Each supercar and luxury SUV receives a 120-point
+                mechanical inspection and showroom detailing before delivery.</p>
             </div>
 
-            <div class="p-8 rounded-2xl bg-obsidian-850 border border-white/10 hover:border-emerald-500/40 transition-all">
-              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
+            <div
+              class="p-8 rounded-2xl bg-obsidian-850 border border-white/10 hover:border-emerald-500/40 transition-all">
+              <div
+                class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
                 <i data-lucide="dollar-sign" class="w-6 h-6 text-emerald-400"></i>
               </div>
               <h3 class="text-lg font-bold text-white mb-2">Zero Hidden Fees</h3>
-              <p class="text-xs text-zinc-400 leading-relaxed">Transparent rates with complete itemization of taxes, comprehensive protection, and unlimited mileage options.</p>
+              <p class="text-xs text-zinc-400 leading-relaxed">Transparent rates with complete itemization of taxes,
+                comprehensive protection, and unlimited mileage options.</p>
             </div>
 
-            <div class="p-8 rounded-2xl bg-obsidian-850 border border-white/10 hover:border-emerald-500/40 transition-all">
-              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
+            <div
+              class="p-8 rounded-2xl bg-obsidian-850 border border-white/10 hover:border-emerald-500/40 transition-all">
+              <div
+                class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
                 <i data-lucide="key" class="w-6 h-6 text-emerald-400"></i>
               </div>
               <h3 class="text-lg font-bold text-white mb-2">Doorstep White-Glove Handover</h3>
-              <p class="text-xs text-zinc-400 leading-relaxed">Direct delivery to your residence, executive hotel suite, private hangar, or regional airport terminal.</p>
+              <p class="text-xs text-zinc-400 leading-relaxed">Direct delivery to your residence, executive hotel suite,
+                private hangar, or regional airport terminal.</p>
             </div>
           </div>
         </div>
@@ -513,7 +535,8 @@
       <section id="how-it-works" class="py-24 bg-obsidian-850/60 border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center max-w-3xl mx-auto mb-16">
-            <span class="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold block mb-2">SEAMLESS RESERVATION</span>
+            <span class="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold block mb-2">SEAMLESS
+              RESERVATION</span>
             <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">How It Works in 3 Steps</h2>
             <p class="text-xs sm:text-sm text-zinc-400 mt-3 font-mono">From browsing to driving in under two minutes</p>
           </div>
@@ -521,29 +544,35 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
             <div class="p-8 rounded-2xl bg-obsidian-800/80 border border-white/10 relative">
               <span class="text-4xl font-mono font-black text-emerald-500/20 absolute top-4 right-4">01</span>
-              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
+              <div
+                class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
                 <i data-lucide="search" class="w-6 h-6 text-emerald-400"></i>
               </div>
               <h3 class="text-lg font-bold text-white mb-2">Select Your Exotic</h3>
-              <p class="text-xs text-zinc-400 leading-relaxed">Browse high-performance sports cars, hyper-EVs, or executive luxury SUVs with verified telemetry specifications.</p>
+              <p class="text-xs text-zinc-400 leading-relaxed">Browse high-performance sports cars, hyper-EVs, or
+                executive luxury SUVs with verified telemetry specifications.</p>
             </div>
 
             <div class="p-8 rounded-2xl bg-obsidian-800/80 border border-white/10 relative">
               <span class="text-4xl font-mono font-black text-emerald-500/20 absolute top-4 right-4">02</span>
-              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
+              <div
+                class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
                 <i data-lucide="shield-check" class="w-6 h-6 text-emerald-400"></i>
               </div>
               <h3 class="text-lg font-bold text-white mb-2">Customize Protection & Extras</h3>
-              <p class="text-xs text-zinc-400 leading-relaxed">Choose your protection tier (Basic, Standard, or Premium Zero-Excess), add secondary drivers or child seats, and pick a delivery hub.</p>
+              <p class="text-xs text-zinc-400 leading-relaxed">Choose your protection tier (Basic, Standard, or Premium
+                Zero-Excess), add secondary drivers or child seats, and pick a delivery hub.</p>
             </div>
 
             <div class="p-8 rounded-2xl bg-obsidian-800/80 border border-white/10 relative">
               <span class="text-4xl font-mono font-black text-emerald-500/20 absolute top-4 right-4">03</span>
-              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
+              <div
+                class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-6">
                 <i data-lucide="key" class="w-6 h-6 text-emerald-400"></i>
               </div>
               <h3 class="text-lg font-bold text-white mb-2">Instant Keyless Delivery</h3>
-              <p class="text-xs text-zinc-400 leading-relaxed">Receive instant confirmation and real-time handover at your selected doorstep, hotel lobby, or private airport terminal.</p>
+              <p class="text-xs text-zinc-400 leading-relaxed">Receive instant confirmation and real-time handover at
+                your selected doorstep, hotel lobby, or private airport terminal.</p>
             </div>
           </div>
         </div>
@@ -553,8 +582,10 @@
       <section class="py-24 bg-obsidian-900 border-t border-white/10">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="text-center max-w-3xl mx-auto mb-16">
-            <span class="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold block mb-2">CLIENT EXPERIENCES</span>
-            <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">Trusted by Enthusiasts & Executives</h2>
+            <span class="text-xs uppercase font-mono tracking-widest text-emerald-400 font-bold block mb-2">CLIENT
+              EXPERIENCES</span>
+            <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight">Trusted by Enthusiasts & Executives
+            </h2>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -568,11 +599,14 @@
                   <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
                 </div>
                 <p class="text-xs text-zinc-300 leading-relaxed italic mb-6">
-                  "Rented the Porsche 911 Carrera S for a coastal drive down Highway 1. The vehicle was in mint showroom condition, and the transparent pricing with zero surprise charges made it the easiest rental of my life."
+                  "Rented the Porsche 911 Carrera S for a coastal drive down Highway 1. The vehicle was in mint showroom
+                  condition, and the transparent pricing with zero surprise charges made it the easiest rental of my
+                  life."
                 </p>
               </div>
               <div class="flex items-center gap-3 pt-4 border-t border-white/5">
-                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="" class="w-10 h-10 rounded-full object-cover border border-emerald-500/30">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80"
+                  alt="" class="w-10 h-10 rounded-full object-cover border border-emerald-500/30">
                 <div>
                   <h4 class="text-xs font-bold text-white">Elena Vance</h4>
                   <span class="text-[10px] text-zinc-500 font-mono">Verified Porsche 911 Rental</span>
@@ -590,11 +624,13 @@
                   <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
                 </div>
                 <p class="text-xs text-zinc-300 leading-relaxed italic mb-6">
-                  "The Tesla Model S Plaid is frighteningly fast. VelocityDrive delivered the car right to my hotel suite in SF with 95% battery and full telemetry configured. 10/10 service."
+                  "The Tesla Model S Plaid is frighteningly fast. VelocityDrive delivered the car right to my hotel
+                  suite in SF with 95% battery and full telemetry configured. 10/10 service."
                 </p>
               </div>
               <div class="flex items-center gap-3 pt-4 border-t border-white/5">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="" class="w-10 h-10 rounded-full object-cover border border-emerald-500/30">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80"
+                  alt="" class="w-10 h-10 rounded-full object-cover border border-emerald-500/30">
                 <div>
                   <h4 class="text-xs font-bold text-white">Marcus Sterling</h4>
                   <span class="text-[10px] text-zinc-500 font-mono">Verified Tesla Plaid Rental</span>
@@ -612,11 +648,13 @@
                   <i data-lucide="star" class="w-4 h-4 fill-amber-400"></i>
                 </div>
                 <p class="text-xs text-zinc-300 leading-relaxed italic mb-6">
-                  "Booked the G 63 AMG for an executive retreat in Miami. From instant online confirmation to key handover in 3 minutes flat, the experience blew Hertz and Enterprise out of the water."
+                  "Booked the G 63 AMG for an executive retreat in Miami. From instant online confirmation to key
+                  handover in 3 minutes flat, the experience blew Hertz and Enterprise out of the water."
                 </p>
               </div>
               <div class="flex items-center gap-3 pt-4 border-t border-white/5">
-                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80" alt="" class="w-10 h-10 rounded-full object-cover border border-emerald-500/30">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80"
+                  alt="" class="w-10 h-10 rounded-full object-cover border border-emerald-500/30">
                 <div>
                   <h4 class="text-xs font-bold text-white">Julian Hayes</h4>
                   <span class="text-[10px] text-zinc-500 font-mono">Verified G 63 AMG Rental</span>
@@ -633,7 +671,8 @@
     <div id="view-my-bookings" class="hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
         <div>
-          <button onclick="switchView('home')" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 hover:text-emerald-300 mb-3 transition-colors">
+          <button onclick="switchView('home')"
+            class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 hover:text-emerald-300 mb-3 transition-colors">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
             Back to Fleet
           </button>
@@ -642,10 +681,14 @@
         </div>
 
         <div class="flex gap-2 bg-obsidian-850 p-1.5 rounded-xl border border-white/10 text-xs">
-          <button onclick="filterMyBookings('ALL')" id="tab-book-all" class="px-3 py-1.5 rounded-lg font-bold bg-emerald-500 text-obsidian-900">ALL</button>
-          <button onclick="filterMyBookings('CONFIRMED')" id="tab-book-conf" class="px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white">CONFIRMED</button>
-          <button onclick="filterMyBookings('COMPLETED')" id="tab-book-comp" class="px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white">COMPLETED</button>
-          <button onclick="filterMyBookings('CANCELLED')" id="tab-book-canc" class="px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white">CANCELLED</button>
+          <button onclick="filterMyBookings('ALL')" id="tab-book-all"
+            class="px-3 py-1.5 rounded-lg font-bold bg-emerald-500 text-obsidian-900">ALL</button>
+          <button onclick="filterMyBookings('CONFIRMED')" id="tab-book-conf"
+            class="px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white">CONFIRMED</button>
+          <button onclick="filterMyBookings('COMPLETED')" id="tab-book-comp"
+            class="px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white">COMPLETED</button>
+          <button onclick="filterMyBookings('CANCELLED')" id="tab-book-canc"
+            class="px-3 py-1.5 rounded-lg text-zinc-400 hover:text-white">CANCELLED</button>
         </div>
       </div>
 
@@ -656,23 +699,26 @@
 
     <!-- VIEW 3: ADMIN COMMAND CENTER (ADMIN DASHBOARD) -->
     <div id="view-admin-dashboard" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      
+
       <!-- Top header -->
       <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
         <div>
-          <button onclick="switchView('home')" class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 hover:text-emerald-300 mb-3 transition-colors">
+          <button onclick="switchView('home')"
+            class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-emerald-400 hover:text-emerald-300 mb-3 transition-colors">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
             Back to Public View
           </button>
           <div class="flex items-center gap-3">
             <h1 class="text-3xl font-black text-white">Admin Command Center</h1>
-            <span class="px-2.5 py-1 rounded-md text-[10px] font-mono uppercase font-bold bg-amber-400/20 text-amber-400 border border-amber-400/30">
+            <span
+              class="px-2.5 py-1 rounded-md text-[10px] font-mono uppercase font-bold bg-amber-400/20 text-amber-400 border border-amber-400/30">
               OPERATIONS
             </span>
           </div>
         </div>
 
-        <button onclick="openAddCarModal()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-emerald-500/20 transition-all active:scale-95">
+        <button onclick="openAddCarModal()"
+          class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-bold text-xs uppercase tracking-wider flex items-center gap-2 shadow-lg shadow-emerald-500/20 transition-all active:scale-95">
           <i data-lucide="plus" class="w-4 h-4"></i>
           Add Vehicle to Fleet
         </button>
@@ -719,10 +765,12 @@
 
       <!-- Admin Tabs -->
       <div class="flex gap-4 border-b border-white/10 mb-8">
-        <button onclick="setAdminTab('fleet')" id="admin-tab-fleet" class="pb-4 text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 transition-all">
+        <button onclick="setAdminTab('fleet')" id="admin-tab-fleet"
+          class="pb-4 text-sm font-bold border-b-2 border-emerald-400 text-emerald-400 transition-all">
           Fleet Management (<span id="admin-fleet-count">8</span>)
         </button>
-        <button onclick="setAdminTab('bookings')" id="admin-tab-bookings" class="pb-4 text-sm font-bold border-b-2 border-transparent text-zinc-400 hover:text-white transition-all">
+        <button onclick="setAdminTab('bookings')" id="admin-tab-bookings"
+          class="pb-4 text-sm font-bold border-b-2 border-transparent text-zinc-400 hover:text-white transition-all">
           Master Reservations (<span id="admin-booking-count">2</span>)
         </button>
       </div>
@@ -780,13 +828,15 @@
       <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
         <div>
           <div class="flex items-center gap-2 mb-4">
-            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+            <div
+              class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
               <i data-lucide="car" class="w-5 h-5"></i>
             </div>
             <span class="text-lg font-black text-white">VELOCITY DRIVE</span>
           </div>
           <p class="text-zinc-500 leading-relaxed mb-4">
-            Curated high-performance vehicle rentals with instant booking, full telemetry specifications, and zero hidden fees.
+            Curated high-performance vehicle rentals with instant booking, full telemetry specifications, and zero
+            hidden fees.
           </p>
           <div class="text-[11px] font-mono text-emerald-400">
             © 2026 VelocityDrive Inc. Built with Next.js, Express & Prisma.
@@ -798,7 +848,8 @@
           <ul class="space-y-2">
             <li><a href="#fleet-catalog" class="hover:text-emerald-400 transition-colors">Exotics & Sports</a></li>
             <li><a href="#fleet-catalog" class="hover:text-emerald-400 transition-colors">Electric Hypercars</a></li>
-            <li><a href="#fleet-catalog" class="hover:text-emerald-400 transition-colors">Executive Luxury Sedans</a></li>
+            <li><a href="#fleet-catalog" class="hover:text-emerald-400 transition-colors">Executive Luxury Sedans</a>
+            </li>
             <li><a href="#fleet-catalog" class="hover:text-emerald-400 transition-colors">Off-Road Luxury SUVs</a></li>
           </ul>
         </div>
@@ -806,10 +857,14 @@
         <div>
           <h4 class="text-xs font-mono uppercase text-white font-bold mb-4">Hubs</h4>
           <ul class="space-y-2">
-            <li class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i> Beverly Hills & LAX</li>
-            <li class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i> San Francisco & SFO</li>
-            <li class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i> Miami South Beach</li>
-            <li class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i> Manhattan & JFK</li>
+            <li class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Beverly Hills & LAX</li>
+            <li class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i> San
+              Francisco & SFO</li>
+            <li class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Miami South Beach</li>
+            <li class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-400"></i>
+              Manhattan & JFK</li>
           </ul>
         </div>
 
@@ -832,16 +887,19 @@
       </div>
 
       <!-- Portfolio Engineering Attribution Bar -->
-      <div class="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] font-mono text-zinc-400">
+      <div
+        class="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-[11px] font-mono text-zinc-400">
         <div class="flex items-center gap-2">
           <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
           <span>Built as a <strong class="text-white">Full-Stack Developer Portfolio Project</strong></span>
         </div>
         <div class="flex items-center gap-3 mt-3 sm:mt-0 text-[10px]">
-          <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-emerald-400">Next.js + TypeScript</span>
+          <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-emerald-400">Next.js +
+            TypeScript</span>
           <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-emerald-400">Tailwind + shadcn</span>
           <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-emerald-400">Node / Express</span>
-          <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-emerald-400">Prisma + PostgreSQL</span>
+          <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-emerald-400">Prisma +
+            PostgreSQL</span>
           <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-emerald-400">JWT Auth</span>
         </div>
       </div>
@@ -854,14 +912,11 @@
 
   <!-- ================= COLLAPSIBLE DEMO CONTROL PANEL ================= -->
   <div id="demo-controls-wrapper" class="fixed bottom-6 right-6 z-40">
-    
+
     <!-- Collapsed Trigger Pill (Default - Minimalist, Non-Obstructive) -->
-    <button
-      id="demo-collapsed-pill"
-      onclick="toggleDemoPanel(true)"
+    <button id="demo-collapsed-pill" onclick="toggleDemoPanel(true)"
       class="group flex items-center gap-2.5 px-4 py-2 rounded-full bg-obsidian-850/90 hover:bg-obsidian-800 border border-emerald-500/40 hover:border-emerald-400 text-white shadow-2xl backdrop-blur-xl transition-all duration-300 hover:scale-105 active:scale-95"
-      title="Open Portfolio Demo Tour"
-    >
+      title="Open Portfolio Demo Tour">
       <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
       <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400 group-hover:rotate-12 transition-transform"></i>
       <span class="text-xs font-mono font-bold tracking-wide text-zinc-200 group-hover:text-white">Demo Tour</span>
@@ -869,20 +924,16 @@
     </button>
 
     <!-- Expanded Control Card (Slides open, easily collapsible) -->
-    <div
-      id="demo-expanded-card"
-      class="hidden w-[310px] bg-obsidian-900/95 border border-emerald-500/40 rounded-3xl p-5 shadow-2xl backdrop-blur-2xl transition-all duration-300"
-    >
+    <div id="demo-expanded-card"
+      class="hidden w-[310px] bg-obsidian-900/95 border border-emerald-500/40 rounded-3xl p-5 shadow-2xl backdrop-blur-2xl transition-all duration-300">
       <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
         <span class="text-[11px] font-mono uppercase font-bold text-emerald-400 flex items-center gap-1.5">
           <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
           PORTFOLIO DEMO TOUR
         </span>
-        <button
-          onclick="toggleDemoPanel(false)"
+        <button onclick="toggleDemoPanel(false)"
           class="p-1 rounded-lg text-zinc-400 hover:text-white hover:bg-white/5 transition-colors"
-          title="Collapse Panel"
-        >
+          title="Collapse Panel">
           <i data-lucide="minus" class="w-4 h-4"></i>
         </button>
       </div>
@@ -892,26 +943,20 @@
       </p>
 
       <div class="grid grid-cols-2 gap-2 text-[10px] font-mono mb-3">
-        <button
-          onclick="testCustomerFlow(); toggleDemoPanel(false);"
-          class="py-2.5 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold transition-all text-left flex items-center justify-between group"
-        >
+        <button onclick="testCustomerFlow(); toggleDemoPanel(false);"
+          class="py-2.5 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-bold transition-all text-left flex items-center justify-between group">
           <span>⚡ 1. Book Car</span>
           <i data-lucide="arrow-right" class="w-3 h-3 group-hover:translate-x-0.5 transition-transform"></i>
         </button>
-        <button
-          onclick="testAdminFlow(); toggleDemoPanel(false);"
-          class="py-2.5 px-3 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 text-amber-400 border border-amber-400/30 font-bold transition-all text-left flex items-center justify-between group"
-        >
+        <button onclick="testAdminFlow(); toggleDemoPanel(false);"
+          class="py-2.5 px-3 rounded-xl bg-amber-400/10 hover:bg-amber-400/20 text-amber-400 border border-amber-400/30 font-bold transition-all text-left flex items-center justify-between group">
           <span>🛡️ 2. Admin KPIs</span>
           <i data-lucide="arrow-right" class="w-3 h-3 group-hover:translate-x-0.5 transition-transform"></i>
         </button>
       </div>
 
-      <button
-        onclick="resetDemoData()"
-        class="w-full py-2 rounded-xl bg-obsidian-800 hover:bg-white/10 text-zinc-400 hover:text-white border border-white/10 text-[10px] font-mono flex items-center justify-center gap-1.5 transition-colors"
-      >
+      <button onclick="resetDemoData()"
+        class="w-full py-2 rounded-xl bg-obsidian-800 hover:bg-white/10 text-zinc-400 hover:text-white border border-white/10 text-[10px] font-mono flex items-center justify-center gap-1.5 transition-colors">
         <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
         Reset Demo Fleet Data
       </button>
@@ -920,21 +965,28 @@
   </div>
 
   <!-- ================= MODAL: CAR DETAILS ================= -->
-  <div id="modal-car-details" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto">
+  <div id="modal-car-details"
+    class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div onclick="closeDetailsModal()" class="fixed inset-0 bg-black/85 backdrop-blur-md"></div>
-    <div class="relative w-full max-w-4xl bg-obsidian-900 border border-white/15 rounded-3xl overflow-hidden shadow-2xl z-10 my-auto max-h-[92vh] flex flex-col">
-      <button onclick="closeDetailsModal()" class="absolute top-3.5 right-3.5 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian-900/90 hover:bg-white/20 text-zinc-200 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all shadow-lg active:scale-95">
+    <div
+      class="relative w-full max-w-4xl bg-obsidian-900 border border-white/15 rounded-3xl overflow-hidden shadow-2xl z-10 my-auto max-h-[92vh] flex flex-col">
+      <button onclick="closeDetailsModal()"
+        class="absolute top-3.5 right-3.5 z-30 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-obsidian-900/90 hover:bg-white/20 text-zinc-200 hover:text-white border border-white/20 backdrop-blur-md flex items-center justify-center transition-all shadow-lg active:scale-95">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
       <div class="overflow-y-auto flex-1 overscroll-contain">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-0">
           <!-- Gallery -->
-          <div class="lg:col-span-7 p-4 sm:p-6 bg-obsidian-850 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
+          <div
+            class="lg:col-span-7 p-4 sm:p-6 bg-obsidian-850 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-white/10">
             <div>
-              <div class="relative aspect-[16/10] max-h-56 sm:max-h-80 w-full rounded-2xl overflow-hidden bg-obsidian-900 border border-white/10 mb-3">
+              <div
+                class="relative aspect-[16/10] max-h-56 sm:max-h-80 w-full rounded-2xl overflow-hidden bg-obsidian-900 border border-white/10 mb-3">
                 <img id="modal-detail-img" src="" alt="" class="w-full h-full object-cover">
-                <div id="modal-detail-category" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-obsidian-900/85 backdrop-blur-md text-emerald-400 font-mono text-xs font-bold border border-emerald-500/30"></div>
+                <div id="modal-detail-category"
+                  class="absolute top-3 left-3 px-3 py-1 rounded-full bg-obsidian-900/85 backdrop-blur-md text-emerald-400 font-mono text-xs font-bold border border-emerald-500/30">
+                </div>
               </div>
               <div id="modal-detail-thumbnails" class="flex gap-2.5 overflow-x-auto pb-1"></div>
             </div>
@@ -994,7 +1046,8 @@
 
               <!-- Features -->
               <div class="mb-5">
-                <h4 class="text-xs uppercase font-mono text-zinc-400 mb-2.5 tracking-wider">Included Telemetry & Tech</h4>
+                <h4 class="text-xs uppercase font-mono text-zinc-400 mb-2.5 tracking-wider">Included Telemetry & Tech
+                </h4>
                 <div id="modal-detail-features" class="space-y-1.5"></div>
               </div>
             </div>
@@ -1007,7 +1060,8 @@
                   <span class="text-xs text-zinc-400 font-mono"> / day</span>
                 </div>
               </div>
-              <button id="modal-detail-book-btn" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 active:scale-95">
+              <button id="modal-detail-book-btn"
+                class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 active:scale-95">
                 <span>Proceed to Booking</span>
                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
               </button>
@@ -1019,13 +1073,16 @@
   </div>
 
   <!-- ================= MODAL: BOOKING CHECKOUT ================= -->
-  <div id="modal-booking" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto">
+  <div id="modal-booking"
+    class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center p-3 sm:p-6 overflow-y-auto">
     <div onclick="closeBookingModal()" class="fixed inset-0 bg-black/85 backdrop-blur-md"></div>
-    <div class="relative w-full max-w-2xl bg-obsidian-900 border border-white/15 rounded-3xl overflow-hidden shadow-2xl z-10 my-auto max-h-[92vh] flex flex-col">
-      
+    <div
+      class="relative w-full max-w-2xl bg-obsidian-900 border border-white/15 rounded-3xl overflow-hidden shadow-2xl z-10 my-auto max-h-[92vh] flex flex-col">
+
       <div class="flex items-center justify-between p-4 sm:p-6 border-b border-white/10 bg-obsidian-850 shrink-0">
         <div>
-          <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-bold">RESERVATION CHECKOUT</span>
+          <span class="text-xs font-mono uppercase tracking-widest text-emerald-400 font-bold">RESERVATION
+            CHECKOUT</span>
           <h2 id="booking-modal-car-title" class="text-xl font-bold text-white"></h2>
         </div>
         <button onclick="closeBookingModal()" class="p-2 rounded-full bg-obsidian-800 text-zinc-400 hover:text-white">
@@ -1035,15 +1092,17 @@
 
       <!-- STEP 1: CONFIGURATION (DATES & PROTECTION) -->
       <form id="booking-form" onsubmit="goToPaymentStep(event)" class="p-6 sm:p-8 space-y-5">
-        
+
         <!-- Step Indicator -->
         <div class="flex items-center justify-between pb-3 border-b border-white/10 text-xs font-mono">
           <span class="text-emerald-400 font-bold flex items-center gap-1.5">
-            <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] border border-emerald-500/30">1</span>
+            <span
+              class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] border border-emerald-500/30">1</span>
             RENTAL DETAILS
           </span>
           <span class="text-zinc-500 flex items-center gap-1.5">
-            <span class="w-5 h-5 rounded-full bg-white/5 text-zinc-500 flex items-center justify-center text-[10px] border border-white/10">2</span>
+            <span
+              class="w-5 h-5 rounded-full bg-white/5 text-zinc-500 flex items-center justify-center text-[10px] border border-white/10">2</span>
             PAYMENT GATEWAY
           </span>
         </div>
@@ -1052,11 +1111,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="bg-obsidian-850 border border-white/10 rounded-xl p-3">
             <label class="text-[10px] font-mono uppercase text-zinc-400 block mb-1">Pick-up Date</label>
-            <input type="date" id="book-start-date" onchange="recalculateBookingPrice()" class="w-full bg-transparent text-white font-medium text-sm focus:outline-none" required>
+            <input type="date" id="book-start-date" onchange="recalculateBookingPrice()"
+              class="w-full bg-transparent text-white font-medium text-sm focus:outline-none" required>
           </div>
           <div class="bg-obsidian-850 border border-white/10 rounded-xl p-3">
             <label class="text-[10px] font-mono uppercase text-zinc-400 block mb-1">Return Date</label>
-            <input type="date" id="book-end-date" onchange="recalculateBookingPrice()" class="w-full bg-transparent text-white font-medium text-sm focus:outline-none" required>
+            <input type="date" id="book-end-date" onchange="recalculateBookingPrice()"
+              class="w-full bg-transparent text-white font-medium text-sm focus:outline-none" required>
           </div>
         </div>
 
@@ -1075,23 +1136,31 @@
         <div>
           <label class="text-xs font-mono uppercase text-zinc-400 block mb-2">Protection Tier</label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label class="p-3 rounded-xl border border-white/10 bg-obsidian-850 cursor-pointer flex flex-col justify-between">
+            <label
+              class="p-3 rounded-xl border border-white/10 bg-obsidian-850 cursor-pointer flex flex-col justify-between">
               <div>
-                <input type="radio" name="ins-tier" value="Basic" onchange="setInsuranceTier('Basic')" class="accent-emerald-500">
+                <input type="radio" name="ins-tier" value="Basic" onchange="setInsuranceTier('Basic')"
+                  class="accent-emerald-500">
                 <span class="text-xs font-bold text-white ml-2">Basic Cover</span>
               </div>
               <span class="text-[10px] text-zinc-400 mt-1">$0 / day</span>
             </label>
-            <label class="p-3 rounded-xl border border-emerald-500 bg-emerald-500/10 cursor-pointer flex flex-col justify-between" id="ins-standard-box">
+            <label
+              class="p-3 rounded-xl border border-emerald-500 bg-emerald-500/10 cursor-pointer flex flex-col justify-between"
+              id="ins-standard-box">
               <div>
-                <input type="radio" name="ins-tier" value="Standard" checked onchange="setInsuranceTier('Standard')" class="accent-emerald-500">
+                <input type="radio" name="ins-tier" value="Standard" checked onchange="setInsuranceTier('Standard')"
+                  class="accent-emerald-500">
                 <span class="text-xs font-bold text-white ml-2">Standard</span>
               </div>
               <span class="text-[10px] text-emerald-400 mt-1">+$18 / day</span>
             </label>
-            <label class="p-3 rounded-xl border border-white/10 bg-obsidian-850 cursor-pointer flex flex-col justify-between" id="ins-premium-box">
+            <label
+              class="p-3 rounded-xl border border-white/10 bg-obsidian-850 cursor-pointer flex flex-col justify-between"
+              id="ins-premium-box">
               <div>
-                <input type="radio" name="ins-tier" value="Premium" onchange="setInsuranceTier('Premium')" class="accent-emerald-500">
+                <input type="radio" name="ins-tier" value="Premium" onchange="setInsuranceTier('Premium')"
+                  class="accent-emerald-500">
                 <span class="text-xs font-bold text-white ml-2">Premium Zero</span>
               </div>
               <span class="text-[10px] text-emerald-400 mt-1">+$32 / day</span>
@@ -1103,15 +1172,19 @@
         <div>
           <label class="text-xs font-mono uppercase text-zinc-400 block mb-2">Optional Extras (+$15/day each)</label>
           <div class="flex flex-wrap gap-2 text-xs">
-            <label class="px-3 py-1.5 rounded-lg border border-white/10 bg-obsidian-850 cursor-pointer flex items-center gap-2">
-              <input type="checkbox" id="extra-driver" checked onchange="recalculateBookingPrice()" class="accent-emerald-500">
+            <label
+              class="px-3 py-1.5 rounded-lg border border-white/10 bg-obsidian-850 cursor-pointer flex items-center gap-2">
+              <input type="checkbox" id="extra-driver" checked onchange="recalculateBookingPrice()"
+                class="accent-emerald-500">
               <span class="text-zinc-300">Additional Driver</span>
             </label>
-            <label class="px-3 py-1.5 rounded-lg border border-white/10 bg-obsidian-850 cursor-pointer flex items-center gap-2">
+            <label
+              class="px-3 py-1.5 rounded-lg border border-white/10 bg-obsidian-850 cursor-pointer flex items-center gap-2">
               <input type="checkbox" id="extra-child" onchange="recalculateBookingPrice()" class="accent-emerald-500">
               <span class="text-zinc-300">Child Safety Seat</span>
             </label>
-            <label class="px-3 py-1.5 rounded-lg border border-white/10 bg-obsidian-850 cursor-pointer flex items-center gap-2">
+            <label
+              class="px-3 py-1.5 rounded-lg border border-white/10 bg-obsidian-850 cursor-pointer flex items-center gap-2">
               <input type="checkbox" id="extra-gps" onchange="recalculateBookingPrice()" class="accent-emerald-500">
               <span class="text-zinc-300">Full GPS Navigation</span>
             </label>
@@ -1143,7 +1216,8 @@
         </div>
 
         <!-- Button to go to Step 2: Payment Gateway -->
-        <button type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-obsidian-900 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 active:scale-95">
+        <button type="submit"
+          class="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-obsidian-900 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 active:scale-95">
           <span>Continue to Secure Payment</span>
           <i data-lucide="arrow-right" class="w-4 h-4 text-obsidian-900"></i>
         </button>
@@ -1152,15 +1226,17 @@
 
       <!-- STEP 2: SECURE PAYMENT GATEWAY (CREDIT CARD & PROCESSING) -->
       <form id="payment-gateway-form" onsubmit="executePayment(event)" class="hidden p-6 sm:p-8 space-y-5">
-        
+
         <!-- Step Indicator -->
         <div class="flex items-center justify-between pb-3 border-b border-white/10 text-xs font-mono">
-          <button type="button" onclick="goToStep1()" class="text-zinc-400 hover:text-white flex items-center gap-1.5 transition-colors">
+          <button type="button" onclick="goToStep1()"
+            class="text-zinc-400 hover:text-white flex items-center gap-1.5 transition-colors">
             <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
             Back to Details
           </button>
           <span class="text-emerald-400 font-bold flex items-center gap-1.5">
-            <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] border border-emerald-500/30">2</span>
+            <span
+              class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-[10px] border border-emerald-500/30">2</span>
             CARD AUTHORIZATION
           </span>
         </div>
@@ -1179,7 +1255,9 @@
           <!-- Cardholder Name -->
           <div>
             <label class="text-[10px] font-mono uppercase text-zinc-400 block mb-1">Cardholder Name</label>
-            <input type="text" id="card-name" value="Alex Rivera" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" required>
+            <input type="text" id="card-name" value="Alex Rivera"
+              class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500"
+              required>
           </div>
 
           <!-- Card Number -->
@@ -1193,8 +1271,11 @@
               </div>
             </div>
             <div class="relative">
-              <input type="text" id="card-number" value="4242 •••• •••• 4242" class="w-full bg-obsidian-850 border border-white/10 rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-500" required>
-              <i data-lucide="credit-card" class="w-4 h-4 text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input type="text" id="card-number" value="4242 •••• •••• 4242"
+                class="w-full bg-obsidian-850 border border-white/10 rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-white font-mono focus:outline-none focus:border-emerald-500"
+                required>
+              <i data-lucide="credit-card"
+                class="w-4 h-4 text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
             </div>
           </div>
 
@@ -1202,27 +1283,35 @@
           <div class="grid grid-cols-3 gap-3">
             <div>
               <label class="text-[10px] font-mono uppercase text-zinc-400 block mb-1">Expires (MM/YY)</label>
-              <input type="text" id="card-exp" value="12/28" placeholder="MM/YY" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white font-mono text-center focus:outline-none focus:border-emerald-500" required>
+              <input type="text" id="card-exp" value="12/28" placeholder="MM/YY"
+                class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white font-mono text-center focus:outline-none focus:border-emerald-500"
+                required>
             </div>
             <div>
               <label class="text-[10px] font-mono uppercase text-zinc-400 block mb-1">CVC / CVV</label>
-              <input type="password" id="card-cvc" value="842" maxlength="4" placeholder="CVC" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white font-mono text-center focus:outline-none focus:border-emerald-500" required>
+              <input type="password" id="card-cvc" value="842" maxlength="4" placeholder="CVC"
+                class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white font-mono text-center focus:outline-none focus:border-emerald-500"
+                required>
             </div>
             <div>
               <label class="text-[10px] font-mono uppercase text-zinc-400 block mb-1">Postal ZIP</label>
-              <input type="text" id="card-zip" value="90210" class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white font-mono text-center focus:outline-none focus:border-emerald-500" required>
+              <input type="text" id="card-zip" value="90210"
+                class="w-full bg-obsidian-850 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white font-mono text-center focus:outline-none focus:border-emerald-500"
+                required>
             </div>
           </div>
         </div>
 
         <!-- Security Note -->
-        <div class="flex items-center gap-2 p-3 rounded-xl bg-obsidian-850/60 border border-white/5 text-[11px] text-zinc-400 font-mono">
+        <div
+          class="flex items-center gap-2 p-3 rounded-xl bg-obsidian-850/60 border border-white/5 text-[11px] text-zinc-400 font-mono">
           <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
           <span>256-bit encrypted checkout verified by Node.js Backend API</span>
         </div>
 
         <!-- Submit & Pay Button -->
-        <button id="pay-submit-btn" type="submit" class="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-obsidian-900 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 active:scale-95">
+        <button id="pay-submit-btn" type="submit"
+          class="w-full py-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-obsidian-900 font-extrabold text-sm uppercase tracking-wider shadow-lg shadow-emerald-500/25 transition-all flex items-center justify-center gap-2 active:scale-95">
           <i data-lucide="lock" class="w-4 h-4 text-obsidian-900"></i>
           <span id="pay-submit-btn-text">Authorize & Pay</span>
         </button>
@@ -1231,19 +1320,23 @@
 
       <!-- STEP 3: CONFIRMATION & VERIFIED RECEIPT -->
       <div id="booking-success-view" class="hidden p-8 text-center space-y-6">
-        <div class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
+        <div
+          class="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto">
           <i data-lucide="check-circle-2" class="w-10 h-10 text-emerald-400"></i>
         </div>
-        
+
         <div>
-          <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold block mb-1">TRANSACTION COMPLETE</span>
+          <span
+            class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold block mb-1">TRANSACTION
+            COMPLETE</span>
           <h3 class="text-2xl font-black text-white">Payment Authorized & Confirmed!</h3>
           <p class="text-xs text-zinc-400 max-w-md mx-auto mt-1">
             Your vehicle reservation is locked. Key handover instructions and digital keys have been dispatched.
           </p>
         </div>
 
-        <div class="bg-obsidian-850 border border-white/10 rounded-2xl p-5 max-w-md mx-auto text-left space-y-2.5 text-xs">
+        <div
+          class="bg-obsidian-850 border border-white/10 rounded-2xl p-5 max-w-md mx-auto text-left space-y-2.5 text-xs">
           <div class="flex justify-between items-center pb-2 border-b border-white/5">
             <span class="text-zinc-400 font-mono">BOOKING REF:</span>
             <span id="success-ref" class="font-mono font-bold text-emerald-400 text-sm"></span>
@@ -1271,11 +1364,13 @@
         </div>
 
         <div class="flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
-          <button onclick="downloadReceipt()" class="w-full py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-white font-bold text-xs uppercase tracking-wider border border-white/10 flex items-center justify-center gap-2 transition-colors">
+          <button onclick="downloadReceipt()"
+            class="w-full py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-white font-bold text-xs uppercase tracking-wider border border-white/10 flex items-center justify-center gap-2 transition-colors">
             <i data-lucide="printer" class="w-4 h-4"></i>
             Print / Save Receipt
           </button>
-          <button onclick="closeBookingModal(); switchView('my-bookings')" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
+          <button onclick="closeBookingModal(); switchView('my-bookings')"
+            class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/20 transition-all flex items-center justify-center gap-2">
             <i data-lucide="calendar" class="w-4 h-4"></i>
             Go to My Bookings
           </button>
@@ -1289,7 +1384,8 @@
   <div id="modal-auth" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
     <div onclick="closeAuthModal()" class="fixed inset-0 bg-black/85 backdrop-blur-md"></div>
     <div class="relative w-full max-w-md bg-obsidian-900 border border-white/15 rounded-3xl p-6 sm:p-8 z-10 shadow-2xl">
-      <button onclick="closeAuthModal()" class="absolute top-4 right-4 p-2 rounded-full bg-obsidian-800 text-zinc-400 hover:text-white">
+      <button onclick="closeAuthModal()"
+        class="absolute top-4 right-4 p-2 rounded-full bg-obsidian-800 text-zinc-400 hover:text-white">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
@@ -1303,15 +1399,18 @@
 
       <!-- One-Click Demo Access -->
       <div class="mb-6 p-3 rounded-2xl bg-obsidian-850 border border-white/10 text-center">
-        <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 block mb-2 font-bold flex items-center justify-center gap-1">
+        <span
+          class="text-[10px] font-mono uppercase tracking-wider text-emerald-400 block mb-2 font-bold flex items-center justify-center gap-1">
           <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
           Instant Demo Account Switcher
         </span>
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="loginAsDemo('CUSTOMER')" class="py-2 px-3 rounded-xl bg-obsidian-800 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold">
+          <button onclick="loginAsDemo('CUSTOMER')"
+            class="py-2 px-3 rounded-xl bg-obsidian-800 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs font-semibold">
             Demo Customer
           </button>
-          <button onclick="loginAsDemo('ADMIN')" class="py-2 px-3 rounded-xl bg-obsidian-800 hover:bg-amber-400/20 text-amber-400 border border-amber-400/30 text-xs font-semibold">
+          <button onclick="loginAsDemo('ADMIN')"
+            class="py-2 px-3 rounded-xl bg-obsidian-800 hover:bg-amber-400/20 text-amber-400 border border-amber-400/30 text-xs font-semibold">
             Demo Admin
           </button>
         </div>
@@ -1320,13 +1419,16 @@
       <form onsubmit="handleCustomLogin(event)" class="space-y-4 text-xs">
         <div>
           <label class="text-zinc-400 block mb-1">Email</label>
-          <input type="email" id="auth-email" value="customer@velocitydrive.com" class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
+          <input type="email" id="auth-email" value="customer@velocitydrive.com"
+            class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
         </div>
         <div>
           <label class="text-zinc-400 block mb-1">Password</label>
-          <input type="password" id="auth-password" value="password123" class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
+          <input type="password" id="auth-password" value="password123"
+            class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-extrabold uppercase tracking-wider text-xs shadow-lg shadow-emerald-500/20">
+        <button type="submit"
+          class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-extrabold uppercase tracking-wider text-xs shadow-lg shadow-emerald-500/20">
           Sign In
         </button>
       </form>
@@ -1337,7 +1439,8 @@
   <div id="modal-add-car" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
     <div onclick="closeAddCarModal()" class="fixed inset-0 bg-black/85 backdrop-blur-md"></div>
     <div class="relative w-full max-w-xl bg-obsidian-900 border border-white/15 rounded-3xl p-6 sm:p-8 z-10 shadow-2xl">
-      <button onclick="closeAddCarModal()" class="absolute top-4 right-4 p-2 rounded-full bg-obsidian-800 text-zinc-400 hover:text-white">
+      <button onclick="closeAddCarModal()"
+        class="absolute top-4 right-4 p-2 rounded-full bg-obsidian-800 text-zinc-400 hover:text-white">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
 
@@ -1346,11 +1449,13 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="text-zinc-400 block mb-1">Make</label>
-            <input type="text" id="add-make" placeholder="Ferrari" class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
+            <input type="text" id="add-make" placeholder="Ferrari"
+              class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
           </div>
           <div>
             <label class="text-zinc-400 block mb-1">Model</label>
-            <input type="text" id="add-model" placeholder="F8 Tributo" class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
+            <input type="text" id="add-model" placeholder="F8 Tributo"
+              class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
           </div>
         </div>
 
@@ -1367,22 +1472,28 @@
           </div>
           <div>
             <label class="text-zinc-400 block mb-1">Price / Day ($)</label>
-            <input type="number" id="add-price" value="380" class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
+            <input type="number" id="add-price" value="380"
+              class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
           </div>
           <div>
             <label class="text-zinc-400 block mb-1">Horsepower</label>
-            <input type="number" id="add-hp" value="710" class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
+            <input type="number" id="add-hp" value="710"
+              class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
           </div>
         </div>
 
         <div>
           <label class="text-zinc-400 block mb-1">Image URL (Unsplash)</label>
-          <input type="url" id="add-image" value="https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1200&q=80" class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
+          <input type="url" id="add-image"
+            value="https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=1200&q=80"
+            class="w-full bg-obsidian-800 border border-white/10 rounded-xl p-2.5 text-white" required>
         </div>
 
         <div class="flex justify-end gap-3 pt-4 border-t border-white/10">
           <button type="button" onclick="closeAddCarModal()" class="px-4 py-2 text-zinc-400">Cancel</button>
-          <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-bold">Add Car</button>
+          <button type="submit"
+            class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-bold">Add
+            Car</button>
         </div>
       </form>
     </div>
@@ -1639,7 +1750,7 @@
       // Set date defaults for inputs
       const today = new Date().toISOString().split('T')[0];
       const future = new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0];
-      
+
       const heroStart = document.getElementById('hero-start-date');
       const heroEnd = document.getElementById('hero-end-date');
       if (heroStart) heroStart.value = today;
@@ -1664,11 +1775,10 @@
       container.innerHTML = CATEGORIES.map(cat => `
         <button
           onclick="selectCategory('${cat}')"
-          class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-            state.activeCategory === cat
-              ? 'bg-emerald-500 text-obsidian-900 shadow-md shadow-emerald-500/20'
-              : 'bg-obsidian-800 text-zinc-300 hover:bg-obsidian-700 hover:text-white border border-white/5'
-          }"
+          class="px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${state.activeCategory === cat
+          ? 'bg-emerald-500 text-obsidian-900 shadow-md shadow-emerald-500/20'
+          : 'bg-obsidian-800 text-zinc-300 hover:bg-obsidian-700 hover:text-white border border-white/5'
+        }"
         >
           ${cat}
         </button>
@@ -1691,8 +1801,8 @@
         if (state.searchQuery.trim()) {
           const q = state.searchQuery.toLowerCase();
           const match = car.make.toLowerCase().includes(q) ||
-                        car.model.toLowerCase().includes(q) ||
-                        car.category.toLowerCase().includes(q);
+            car.model.toLowerCase().includes(q) ||
+            car.category.toLowerCase().includes(q);
           if (!match) return false;
         }
         // Price
@@ -1706,9 +1816,9 @@
       });
 
       // Sorting
-      if (state.sortBy === 'price-asc') filtered.sort((a,b) => a.pricePerDay - b.pricePerDay);
-      if (state.sortBy === 'price-desc') filtered.sort((a,b) => b.pricePerDay - a.pricePerDay);
-      if (state.sortBy === 'rating') filtered.sort((a,b) => b.rating - a.rating);
+      if (state.sortBy === 'price-asc') filtered.sort((a, b) => a.pricePerDay - b.pricePerDay);
+      if (state.sortBy === 'price-desc') filtered.sort((a, b) => b.pricePerDay - a.pricePerDay);
+      if (state.sortBy === 'rating') filtered.sort((a, b) => b.rating - a.rating);
 
       if (countLabel) countLabel.innerText = filtered.length;
 
@@ -1794,11 +1904,10 @@
             <button
               onclick="openBooking('${car.id}')"
               ${car.status !== 'AVAILABLE' ? 'disabled' : ''}
-              class="w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all ${
-                car.status === 'AVAILABLE'
-                  ? 'bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 shadow-emerald-500/20 active:scale-95'
-                  : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
-              }"
+              class="w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition-all ${car.status === 'AVAILABLE'
+          ? 'bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 shadow-emerald-500/20 active:scale-95'
+          : 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
+        }"
             >
               ${car.status === 'AVAILABLE' ? 'Instant Book' : 'Currently Rented'}
             </button>
@@ -1831,12 +1940,12 @@
       state.transmission = (state.transmission === type) ? 'ALL' : type;
       const autoBtn = document.getElementById('trans-auto-btn');
       const manBtn = document.getElementById('trans-manual-btn');
-      
-      autoBtn.className = state.transmission === 'AUTOMATIC' 
+
+      autoBtn.className = state.transmission === 'AUTOMATIC'
         ? 'py-1.5 px-3 rounded-lg text-xs font-medium border border-emerald-500 bg-emerald-500/10 text-emerald-400'
         : 'py-1.5 px-3 rounded-lg text-xs font-medium border border-white/10 bg-obsidian-800 text-zinc-400 hover:text-white';
-        
-      manBtn.className = state.transmission === 'MANUAL' 
+
+      manBtn.className = state.transmission === 'MANUAL'
         ? 'py-1.5 px-3 rounded-lg text-xs font-medium border border-emerald-500 bg-emerald-500/10 text-emerald-400'
         : 'py-1.5 px-3 rounded-lg text-xs font-medium border border-white/10 bg-obsidian-800 text-zinc-400 hover:text-white';
 
@@ -2003,7 +2112,7 @@
       state.bookingCar = car;
 
       document.getElementById('booking-modal-car-title').innerText = car.make + ' ' + car.model;
-      
+
       // Reset view to Step 1
       document.getElementById('booking-form').classList.remove('hidden');
       document.getElementById('payment-gateway-form').classList.add('hidden');
@@ -2222,10 +2331,9 @@
                 <span class="font-mono text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                   ${b.bookingNumber}
                 </span>
-                <span class="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded ${
-                  b.status === 'CONFIRMED' ? 'bg-blue-500/20 text-blue-400' :
-                  b.status === 'COMPLETED' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
-                }">
+                <span class="text-[10px] font-mono uppercase font-bold px-2 py-0.5 rounded ${b.status === 'CONFIRMED' ? 'bg-blue-500/20 text-blue-400' :
+          b.status === 'COMPLETED' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
+        }">
                   ${b.status}
                 </span>
               </div>
@@ -2284,7 +2392,7 @@
 
     // Admin Dashboard Render
     function renderAdminDashboard() {
-      const totalRev = BOOKINGS.filter(b => b.status !== 'CANCELLED').reduce((s,b) => s + b.totalAmount, 0);
+      const totalRev = BOOKINGS.filter(b => b.status !== 'CANCELLED').reduce((s, b) => s + b.totalAmount, 0);
       const activeCount = BOOKINGS.filter(b => b.status === 'CONFIRMED').length;
 
       document.getElementById('kpi-revenue').innerText = '$' + totalRev.toLocaleString('en-US', { minimumFractionDigits: 0 });
@@ -2309,10 +2417,9 @@
           <td class="p-4 font-bold text-white">$${car.pricePerDay}</td>
           <td class="p-4 text-zinc-400 font-mono text-[11px]">${car.horsepower} HP • ${car.acceleration}</td>
           <td class="p-4">
-            <select onchange="updateCarStatus('${car.id}', this.value)" class="px-2 py-1 rounded text-[11px] font-mono font-bold border cursor-pointer focus:outline-none ${
-              car.status === 'AVAILABLE' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
-              car.status === 'RENTED' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30' : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
-            }">
+            <select onchange="updateCarStatus('${car.id}', this.value)" class="px-2 py-1 rounded text-[11px] font-mono font-bold border cursor-pointer focus:outline-none ${car.status === 'AVAILABLE' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' :
+          car.status === 'RENTED' ? 'bg-blue-500/20 text-blue-400 border-blue-500/30' : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+        }">
               <option value="AVAILABLE" ${car.status === 'AVAILABLE' ? 'selected' : ''} class="bg-obsidian-900">AVAILABLE</option>
               <option value="RENTED" ${car.status === 'RENTED' ? 'selected' : ''} class="bg-obsidian-900">RENTED</option>
               <option value="MAINTENANCE" ${car.status === 'MAINTENANCE' ? 'selected' : ''} class="bg-obsidian-900">MAINTENANCE</option>
@@ -2338,10 +2445,9 @@
           <td class="p-4 text-zinc-400">${b.startDate} → ${b.endDate}</td>
           <td class="p-4 font-bold text-white">$${b.totalAmount}</td>
           <td class="p-4">
-            <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
-              b.status === 'CONFIRMED' ? 'bg-blue-500/20 text-blue-400' :
-              b.status === 'COMPLETED' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
-            }">
+            <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${b.status === 'CONFIRMED' ? 'bg-blue-500/20 text-blue-400' :
+          b.status === 'COMPLETED' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
+        }">
               ${b.status}
             </span>
           </td>
@@ -2483,11 +2589,10 @@
       if (!container) return;
 
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border shadow-2xl backdrop-blur-xl transition-all duration-300 transform translate-y-2 opacity-0 max-w-sm ${
-        type === 'success' ? 'bg-obsidian-850/95 border-emerald-500/40 text-white' :
+      toast.className = `pointer-events-auto flex items-start gap-3 p-4 rounded-2xl border shadow-2xl backdrop-blur-xl transition-all duration-300 transform translate-y-2 opacity-0 max-w-sm ${type === 'success' ? 'bg-obsidian-850/95 border-emerald-500/40 text-white' :
         type === 'warning' ? 'bg-obsidian-850/95 border-amber-500/40 text-white' :
-        'bg-obsidian-850/95 border-blue-500/40 text-white'
-      }`;
+          'bg-obsidian-850/95 border-blue-500/40 text-white'
+        }`;
 
       const icon = type === 'success' ? 'check-circle-2' : type === 'warning' ? 'alert-circle' : 'info';
       const iconColor = type === 'success' ? 'text-emerald-400' : type === 'warning' ? 'text-amber-400' : 'text-blue-400';
@@ -2570,4 +2675,5 @@
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
 </body>
+
 </html>

@@ -13,19 +13,30 @@ export const INITIAL_CARS: Car[] = [
     fuelType: 'PETROL',
     seats: 4,
     horsepower: 443,
-    acceleration: '3.5s (0-60)',
-    mileageLimit: 'Unlimited',
+    acceleration: '3.5s (0-60 mph)',
+    mileageLimit: '200 mi/day included',
     rating: 4.98,
     reviewCount: 42,
+    isDemoRating: true,
     imageUrl: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
     images: [
       'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80',
     ],
-    features: ['Sport Chrono Package', 'Bose Surround Sound', 'Apple CarPlay', 'Active Suspension', 'Sport Exhaust'],
-    description: 'The definitive rear-engine sports car. Precision engineering, timeless styling, and visceral performance designed for pure driving bliss.',
-    location: 'Beverly Hills, CA'
+    features: [
+      'Sport Chrono Package',
+      'Bose Surround Sound',
+      'Wireless Apple CarPlay',
+      'PASM Active Suspension',
+      'Switchable Sport Exhaust',
+    ],
+    description:
+      'The definitive rear-engine grand tourer. Precision PDK shifting, balanced chassis dynamics, and timeless silhouette calibrated for coastal highways and canyon roads.',
+    location: 'Beverly Hills, CA',
+    requiresApproval: false,
+    securityDeposit: 1500,
+    maintenanceWindows: [],
   },
   {
     id: 'car-2',
@@ -39,19 +50,30 @@ export const INITIAL_CARS: Car[] = [
     fuelType: 'ELECTRIC',
     seats: 5,
     horsepower: 1020,
-    acceleration: '1.99s (0-60)',
-    mileageLimit: 'Unlimited',
+    acceleration: '1.99s (0-60 mph)',
+    mileageLimit: 'Unlimited miles',
     rating: 4.95,
     reviewCount: 68,
+    isDemoRating: true,
     imageUrl: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1200&q=80',
     images: [
       'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1200&q=80',
       'https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1536700503339-1e4b06520771?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1536700503339-1e4b06520771?auto=format&fit=crop&w=1200&q=80',
     ],
-    features: ['Full Self-Driving Capable', '396 Mile Range', 'Yoke Steering Option', 'Tri-Motor AWD', 'Gaming Computer In-Dash'],
-    description: 'Beyond supercar acceleration in a luxurious, silent sedan. The quickest accelerating car in production today with class-leading electric range.',
-    location: 'San Francisco, CA'
+    features: [
+      'Tri-Motor All-Wheel Drive',
+      '359-Mile EPA Range',
+      'Supercharger Network Access',
+      'Autopilot Driver Assistance',
+      '22-Speaker Active Audio',
+    ],
+    description:
+      'Silent hyper-acceleration in an executive five-passenger cabin. Seamless access to the nationwide Supercharger network with zero tailpipe emissions.',
+    location: 'San Francisco, CA',
+    requiresApproval: false,
+    securityDeposit: 1200,
+    maintenanceWindows: [],
   },
   {
     id: 'car-3',
@@ -65,18 +87,29 @@ export const INITIAL_CARS: Car[] = [
     fuelType: 'PETROL',
     seats: 5,
     horsepower: 577,
-    acceleration: '4.5s (0-60)',
-    mileageLimit: 'Unlimited',
+    acceleration: '4.5s (0-60 mph)',
+    mileageLimit: '175 mi/day included',
     rating: 4.96,
     reviewCount: 37,
+    isDemoRating: true,
     imageUrl: 'https://images.unsplash.com/photo-1520031441872-265e4ff70366?auto=format&fit=crop&w=1200&q=80',
     images: [
       'https://images.unsplash.com/photo-1520031441872-265e4ff70366?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80',
     ],
-    features: ['Handcrafted Biturbo V8', 'Burmester 3D Sound', 'Triple Differential Locks', 'Nappa Leather', 'Side-exit AMG Exhaust'],
-    description: 'An iconic silhouette with peerless off-road prowess and handcrafted AMG V8 thunder. Command presence wherever you arrive.',
-    location: 'Miami, FL'
+    features: [
+      'Handcrafted 4.0L Biturbo V8',
+      'Burmester 3D Surround Sound',
+      'AMG Ride Control Suspension',
+      'Exclusive Nappa Leather',
+      'Side-Exit Performance Exhaust',
+    ],
+    description:
+      'Unmistakable architectural silhouette paired with handcrafted AMG V8 authority and tailored executive cabin comfort.',
+    location: 'Miami, FL',
+    requiresApproval: true,
+    securityDeposit: 2000,
+    maintenanceWindows: [],
   },
   {
     id: 'car-4',
@@ -90,18 +123,29 @@ export const INITIAL_CARS: Car[] = [
     fuelType: 'PETROL',
     seats: 5,
     horsepower: 617,
-    acceleration: '3.0s (0-60)',
-    mileageLimit: 'Unlimited',
+    acceleration: '3.0s (0-60 mph)',
+    mileageLimit: '200 mi/day included',
     rating: 4.92,
     reviewCount: 29,
+    isDemoRating: true,
     imageUrl: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80',
     images: [
       'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80',
     ],
-    features: ['M xDrive AWD with 2WD mode', 'Carbon Ceramic Brakes', 'Bowers & Wilkins Audio', 'Head-Up Display', 'Laserlight Headlamps'],
-    description: 'Executive four-door luxury infused with raw motorsport DNA. Breathtaking speed combined with supreme grand touring comfort.',
-    location: 'New York, NY'
+    features: [
+      'M xDrive All-Wheel Drive',
+      'M Carbon Ceramic Brakes',
+      'Bowers & Wilkins Diamond Audio',
+      'Full-Color Head-Up Display',
+      'Icon Adaptive LED Laserlights',
+    ],
+    description:
+      'Executive four-door grand tourer engineered with motorsport pedigree. Effortless cross-city poise with explosive twin-turbocharged response.',
+    location: 'New York, NY',
+    requiresApproval: false,
+    securityDeposit: 1500,
+    maintenanceWindows: [],
   },
   {
     id: 'car-5',
@@ -115,18 +159,29 @@ export const INITIAL_CARS: Car[] = [
     fuelType: 'ELECTRIC',
     seats: 4,
     horsepower: 637,
-    acceleration: '3.1s (0-60)',
-    mileageLimit: 'Unlimited',
+    acceleration: '3.1s (0-60 mph)',
+    mileageLimit: 'Unlimited miles',
     rating: 4.89,
     reviewCount: 23,
+    isDemoRating: true,
     imageUrl: 'https://images.unsplash.com/photo-1614200187524-dc4b892acf16?auto=format&fit=crop&w=1200&q=80',
     images: [
       'https://images.unsplash.com/photo-1614200187524-dc4b892acf16?auto=format&fit=crop&w=1200&q=80',
-      'https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=1200&q=80',
     ],
-    features: ['800V Ultra-Fast Charging', 'All-Wheel Steering', 'Matrix LED Headlights', 'Bang & Olufsen 3D Sound', 'Carbon Fiber Roof'],
-    description: 'Sculpted electric grand tourer with striking proportions and electric Quattro all-wheel drive stability.',
-    location: 'Austin, TX'
+    features: [
+      '800V Ultra-Fast DC Charging',
+      'All-Wheel Steering',
+      'Matrix Design LED Headlights',
+      'Bang & Olufsen 3D Sound',
+      'Carbon Fiber Roof Panel',
+    ],
+    description:
+      'Sculpted electric grand tourer combining whisper-quiet refinement, 800-volt rapid charging, and electric quattro poise.',
+    location: 'Austin, TX',
+    requiresApproval: false,
+    securityDeposit: 1200,
+    maintenanceWindows: [],
   },
   {
     id: 'car-6',
@@ -140,17 +195,29 @@ export const INITIAL_CARS: Car[] = [
     fuelType: 'HYBRID',
     seats: 5,
     horsepower: 523,
-    acceleration: '4.4s (0-60)',
-    mileageLimit: 'Unlimited',
+    acceleration: '4.4s (0-60 mph)',
+    mileageLimit: '200 mi/day included',
     rating: 4.94,
     reviewCount: 31,
+    isDemoRating: true,
     imageUrl: 'https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?auto=format&fit=crop&w=1200&q=80',
     images: [
-      'https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1606016159991-dfe4f2746ad5?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=1200&q=80',
     ],
-    features: ['Executive Class Rear Seating', 'Active Noise Cancellation', 'Electronic Air Suspension', 'Meridian Signature Sound', 'All-Wheel Steering'],
-    description: 'The pinnacle of luxury SUV refinement. Unmatched serenity, whisper-quiet cabin, and imperious capability.',
-    location: 'Chicago, IL'
+    features: [
+      'Executive Class Rear Seating',
+      'Active Acoustic Cancellation',
+      'Electronic Air Suspension',
+      'Meridian Signature Reference Audio',
+      'All-Wheel Steering',
+    ],
+    description:
+      'Long-wheelbase flagship sanctuary designed for effortless arrivals, serene highway cruising, and four-season confidence.',
+    location: 'Chicago, IL',
+    requiresApproval: false,
+    securityDeposit: 1500,
+    maintenanceWindows: [],
   },
   {
     id: 'car-7',
@@ -164,17 +231,29 @@ export const INITIAL_CARS: Car[] = [
     fuelType: 'PETROL',
     seats: 2,
     horsepower: 670,
-    acceleration: '2.6s (0-60)',
-    mileageLimit: 'Unlimited',
+    acceleration: '2.6s (0-60 mph)',
+    mileageLimit: '150 mi/day included',
     rating: 4.97,
     reviewCount: 45,
+    isDemoRating: true,
     imageUrl: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80',
     images: [
-      'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&q=80',
+      'https://images.unsplash.com/photo-1544829099-b9a0c07fad1a?auto=format&fit=crop&w=1200&q=80',
     ],
-    features: ['Flat-Plane Crank 5.5L V8', '8,600 RPM Redline', 'Magnetic Selective Ride Control', 'Performance Data Recorder', 'Bose 14-Speaker Audio'],
-    description: 'America’s mid-engine exotic with an intoxicating naturally aspirated V8 howl that rivals European exotics twice the price.',
-    location: 'Las Vegas, NV'
+    features: [
+      'Flat-Plane Crank 5.5L V8',
+      '8,600 RPM Redline',
+      'Magnetic Selective Ride Control',
+      'Performance Data Recorder',
+      'Bose 14-Speaker Performance Audio',
+    ],
+    description:
+      'Mid-engine American exotic engineered around a naturally aspirated flat-plane crank V8 with razor-sharp desert canyon poise.',
+    location: 'Las Vegas, NV',
+    requiresApproval: true,
+    securityDeposit: 1800,
+    maintenanceWindows: [],
   },
   {
     id: 'car-8',
@@ -188,17 +267,27 @@ export const INITIAL_CARS: Car[] = [
     fuelType: 'HYBRID',
     seats: 5,
     horsepower: 496,
-    acceleration: '4.4s (0-60)',
-    mileageLimit: 'Unlimited',
+    acceleration: '4.4s (0-60 mph)',
+    mileageLimit: 'Unlimited miles',
     rating: 4.91,
     reviewCount: 27,
+    isDemoRating: true,
     imageUrl: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80',
     images: [
-      'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80'
+      'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1200&q=80',
     ],
-    features: ['Augmented Reality HUD', 'Massage Seats with Hot Stone Mode', 'Burmester High-End 4D Sound', 'Rear Axle Steering', 'Drive Pilot Ready'],
-    description: 'The global benchmark for full-size luxury sedans. First-class comfort, supreme technology, and whisper-quiet road manners.',
-    location: 'Seattle, WA'
-  }
+    features: [
+      'MBUX Augmented Reality HUD',
+      'Heated & Ventilated Massage Seats',
+      'Burmester 4D Surround Sound',
+      'Rear-Axle Steering',
+      'Executive Ambient Lighting',
+    ],
+    description:
+      'The benchmark full-size luxury sedan. Whisper-quiet acoustic glazing, mild-hybrid smoothness, and effortless business travel.',
+    location: 'Seattle, WA',
+    requiresApproval: false,
+    securityDeposit: 1000,
+    maintenanceWindows: [],
+  },
 ];
-

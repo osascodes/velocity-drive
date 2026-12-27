@@ -1,23 +1,43 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Car, Shield, User as UserIcon, Calendar, LogOut, ChevronDown, Menu, X, HelpCircle, ShieldCheck, ArrowRightLeft } from 'lucide-react';
-import { User, Role } from '../types';
+import {
+  Shield,
+  User as UserIcon,
+  Calendar,
+  LogOut,
+  ChevronDown,
+  Menu,
+  X,
+  Bell,
+  RotateCcw,
+  Compass,
+  CarFront,
+} from 'lucide-react';
+import { User } from '../types';
+
+export type ActiveView = 'home' | 'my-bookings' | 'admin-dashboard';
 
 interface NavbarProps {
   currentUser: User | null;
-  activeView: 'home' | 'my-bookings' | 'admin-dashboard';
-  setActiveView: (view: 'home' | 'my-bookings' | 'admin-dashboard') => void;
+  activeView: ActiveView;
+  setActiveView: (view: ActiveView) => void;
+  unreadNotifications: number;
   onOpenAuth: () => void;
+  onOpenNotifications: () => void;
+  onOpenProfile: () => void;
+  onResetDemo: () => void;
   onLogout: () => void;
-  onSwitchRole: (role: Role) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   currentUser,
   activeView,
   setActiveView,
+  unreadNotifications,
   onOpenAuth,
+  onOpenNotifications,
+  onOpenProfile,
+  onResetDemo,
   onLogout,
-  onSwitchRole
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -33,59 +53,108 @@ export const Navbar: React.FC<NavbarProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  return (
-    <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-obsidian-900/80 border-b border-white/10 transition-colors">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+  const navigateToSection = (sectionId: string) => {
+    setActiveView('home');
+    setIsMobileMenuOpen(false);
+    setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 60);
+  };
 
-        {/* Brand Logo */}
-        <div
+  return (
+    <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-obsidian-950/85 border-b border-white/10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+        {/* Brand Emblem & Wordmark */}
+        <button
+          type="button"
           onClick={() => {
             setActiveView('home');
             setIsMobileMenuOpen(false);
           }}
-          className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0"
+          className="flex items-center gap-3 group text-left min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-xl p-1"
         >
-          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 p-0.5 shadow-lg shadow-emerald-500/20 group-hover:shadow-emerald-500/40 transition-all duration-300 shrink-0">
-            <div className="w-full h-full bg-obsidian-900 rounded-[10px] flex items-center justify-center">
-              <Car className="w-5 h-5 sm:w-6 sm:h-6 text-emerald-400 group-hover:scale-110 transition-transform" />
-            </div>
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-950 border border-emerald-500/40 flex items-center justify-center shadow-lg shadow-emerald-950/50 group-hover:border-emerald-400 transition-colors shrink-0">
+            <svg
+              viewBox="0 0 24 24"
+              className="w-5 h-5 text-emerald-400"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 16L9 6h6l5 10" />
+              <path d="M7 13h10" />
+              <path d="M12 6v12" />
+            </svg>
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-1">
-              <span className="font-extrabold text-base sm:text-xl tracking-tight text-white truncate">VELOCITY</span>
-              <span className="font-extrabold text-base sm:text-xl tracking-tight text-emerald-400 truncate">DRIVE</span>
+            <div className="flex items-center gap-1.5">
+              <span className="font-extrabold text-sm sm:text-lg tracking-wider text-white">
+                VELOCITY
+              </span>
+              <span className="font-extrabold text-sm sm:text-lg tracking-wider text-emerald-400">
+                DRIVE
+              </span>
             </div>
-            <span className="text-[9px] sm:text-[10px] font-mono tracking-widest text-zinc-400 uppercase block -mt-0.5 truncate">PREMIUM FLEET</span>
+            <span className="text-[9px] sm:text-[10px] font-mono tracking-[0.2em] text-zinc-400 uppercase block -mt-0.5 truncate">
+              Exotic &amp; Electric Fleet
+            </span>
           </div>
-        </div>
+        </button>
 
-        {/* Desktop Navigation Links */}
+        {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium">
           <button
-            onClick={() => setActiveView('home')}
-            className={`whitespace-nowrap transition-colors hover:text-emerald-400 ${activeView === 'home' ? 'text-emerald-400 font-semibold' : 'text-zinc-300'}`}
+            type="button"
+            onClick={() => navigateToSection('fleet-catalog')}
+            className={`whitespace-nowrap transition-colors hover:text-emerald-400 ${
+              activeView === 'home' ? 'text-emerald-400 font-semibold' : 'text-zinc-300'
+            }`}
           >
-            Fleet Catalog
+            Fleet Collection
           </button>
-          <a href="#how-it-works" className="whitespace-nowrap text-zinc-300 hover:text-emerald-400 transition-colors">
+          <button
+            type="button"
+            onClick={() => navigateToSection('how-it-works')}
+            className="whitespace-nowrap text-zinc-300 hover:text-emerald-400 transition-colors"
+          >
             How It Works
-          </a>
-          <a href="#why-us" className="whitespace-nowrap text-zinc-300 hover:text-emerald-400 transition-colors">
-            Why Velocity
-          </a>
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateToSection('why-us')}
+            className="whitespace-nowrap text-zinc-300 hover:text-emerald-400 transition-colors"
+          >
+            Standards
+          </button>
+
           {currentUser && (
             <button
+              type="button"
               onClick={() => setActiveView('my-bookings')}
-              className={`whitespace-nowrap flex items-center gap-2 transition-colors hover:text-emerald-400 ${activeView === 'my-bookings' ? 'text-emerald-400 font-semibold' : 'text-zinc-300'}`}
+              className={`whitespace-nowrap flex items-center gap-2 transition-colors hover:text-emerald-400 ${
+                activeView === 'my-bookings'
+                  ? 'text-emerald-400 font-semibold'
+                  : 'text-zinc-300'
+              }`}
             >
               <Calendar className="w-4 h-4 text-emerald-400" />
-              <span>My Bookings</span>
+              <span>My Account</span>
             </button>
           )}
+
           {currentUser?.role === 'ADMIN' && (
             <button
+              type="button"
               onClick={() => setActiveView('admin-dashboard')}
-              className={`whitespace-nowrap flex items-center gap-2 transition-colors hover:text-emerald-400 ${activeView === 'admin-dashboard' ? 'text-emerald-400 font-semibold' : 'text-amber-400'}`}
+              className={`whitespace-nowrap flex items-center gap-2 transition-colors hover:text-amber-300 ${
+                activeView === 'admin-dashboard'
+                  ? 'text-amber-300 font-semibold'
+                  : 'text-amber-400'
+              }`}
             >
               <Shield className="w-4 h-4" />
               <span>Admin Command</span>
@@ -93,76 +162,166 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
         </nav>
 
-        {/* Action Controls & Auth */}
-        <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
+        {/* Right Controls */}
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {currentUser?.isDemo && (
+            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono uppercase tracking-wider text-emerald-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+              Private Session
+            </span>
+          )}
+
+          {currentUser && (
+            <button
+              type="button"
+              onClick={onOpenNotifications}
+              aria-label="Notifications"
+              className="relative w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadNotifications > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-obsidian-950 text-[10px] font-bold flex items-center justify-center">
+                  {unreadNotifications > 9 ? '9+' : unreadNotifications}
+                </span>
+              )}
+            </button>
+          )}
 
           {!currentUser ? (
             <button
+              type="button"
               onClick={onOpenAuth}
-              className="h-9 sm:h-10 px-3 sm:px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-bold text-[11px] sm:text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30 transition-all active:scale-95 flex items-center gap-1.5 sm:gap-2"
+              className="min-h-[40px] px-4 sm:px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-950/50 transition-all active:scale-95 flex items-center gap-2"
             >
-              <UserIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+              <UserIcon className="w-4 h-4" />
               <span>Sign In</span>
             </button>
           ) : (
             <div className="relative" ref={userMenuRef}>
               <button
+                type="button"
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                title="Account Actions"
-                className="flex items-center gap-2 sm:gap-2.5 bg-white/[0.04] hover:bg-white/[0.08] hover:border-white/20 border border-white/10 rounded-xl px-2 sm:px-3 py-1.5 h-9 sm:h-10 transition-all active:scale-95 group"
+                aria-expanded={isUserMenuOpen}
+                aria-haspopup="menu"
+                className="flex items-center gap-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 rounded-xl px-2.5 sm:px-3 min-h-[40px] transition-all"
               >
-                <div className={`w-6 h-6 rounded-lg ${
-                  currentUser.role === 'ADMIN' ? 'bg-amber-400/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'
-                } flex items-center justify-center font-bold text-xs shrink-0 group-hover:scale-105 transition-transform`}>
+                <div
+                  className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
+                    currentUser.role === 'ADMIN'
+                      ? 'bg-amber-400/20 text-amber-300'
+                      : 'bg-emerald-500/20 text-emerald-400'
+                  }`}
+                >
                   {currentUser.name.charAt(0).toUpperCase()}
                 </div>
-                <div className="hidden sm:block text-left text-xs max-w-[120px]">
-                  <span className="font-semibold text-white whitespace-nowrap block truncate">
+                <div className="hidden sm:block text-left max-w-[130px]">
+                  <span className="text-xs font-semibold text-white block truncate">
                     {currentUser.name}
                   </span>
                 </div>
-                <ChevronDown className={`w-3.5 h-3.5 text-zinc-400 group-hover:text-white transition-transform duration-200 ${
-                  isUserMenuOpen ? 'rotate-180' : ''
-                }`} />
+                <ChevronDown
+                  className={`w-3.5 h-3.5 text-zinc-400 transition-transform ${
+                    isUserMenuOpen ? 'rotate-180' : ''
+                  }`}
+                />
               </button>
 
               {isUserMenuOpen && (
-                <div className="absolute right-0 mt-2 w-60 rounded-2xl bg-obsidian-900 border border-white/15 p-2 shadow-2xl shadow-black z-50 animate-in fade-in zoom-in-95 backdrop-blur-xl">
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-64 rounded-2xl bg-obsidian-900 border border-white/15 p-2 shadow-2xl shadow-black z-50"
+                >
                   <div className="px-3 py-2.5 border-b border-white/10 mb-1">
-                    <div className="text-xs font-bold text-white truncate">{currentUser.name}</div>
-                    <div className="text-[11px] text-zinc-400 truncate">{currentUser.email}</div>
-                    <div className="mt-2">
-                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
-                        currentUser.role === 'ADMIN'
-                          ? 'bg-amber-400/10 text-amber-400 border border-amber-400/30'
-                          : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                      }`}>
-                        <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                    <div className="text-xs font-bold text-white truncate">
+                      {currentUser.name}
+                    </div>
+                    <div className="text-[11px] text-zinc-400 truncate">
+                      {currentUser.email}
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                          currentUser.role === 'ADMIN'
+                            ? 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
+                            : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                        }`}
+                      >
                         {currentUser.role === 'ADMIN' ? 'Administrator' : 'Customer'}
                       </span>
+                      {currentUser.isDemo && (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/5 text-zinc-300 border border-white/10">
+                          Private Session
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   <button
+                    type="button"
+                    role="menuitem"
                     onClick={() => {
-                      const targetRole: Role = currentUser.role === 'ADMIN' ? 'CUSTOMER' : 'ADMIN';
-                      onSwitchRole(targetRole);
+                      setActiveView('my-bookings');
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs text-zinc-300 hover:text-white hover:bg-white/5 transition-colors"
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs text-zinc-200 hover:bg-white/5 transition-colors"
                   >
-                    <ArrowRightLeft className="w-4 h-4 text-emerald-400" />
-                    <span>Switch to {currentUser.role === 'ADMIN' ? 'Customer' : 'Admin'}</span>
+                    <Calendar className="w-4 h-4 text-emerald-400" />
+                    <span>My Reservations</span>
                   </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onOpenProfile();
+                      setIsUserMenuOpen(false);
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs text-zinc-200 hover:bg-white/5 transition-colors"
+                  >
+                    <UserIcon className="w-4 h-4 text-emerald-400" />
+                    <span>Profile &amp; Settings</span>
+                  </button>
+
+                  {currentUser.role === 'ADMIN' && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setActiveView('admin-dashboard');
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs text-amber-300 hover:bg-amber-400/10 transition-colors"
+                    >
+                      <Shield className="w-4 h-4" />
+                      <span>Admin Command Center</span>
+                    </button>
+                  )}
+
+                  {currentUser.isDemo && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        onResetDemo();
+                        setIsUserMenuOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs text-zinc-300 hover:bg-white/5 transition-colors"
+                    >
+                      <RotateCcw className="w-4 h-4 text-emerald-400" />
+                      <span>Reset Session Data</span>
+                    </button>
+                  )}
 
                   <div className="h-px bg-white/10 my-1" />
 
                   <button
+                    type="button"
+                    role="menuitem"
                     onClick={() => {
                       onLogout();
                       setIsUserMenuOpen(false);
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"
+                    className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs text-red-400 hover:bg-red-500/10 transition-colors"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Sign Out</span>
@@ -173,123 +332,116 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           <button
+            type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-white/[0.04] text-zinc-300 hover:text-white border border-white/10 transition-colors active:scale-95"
-            aria-label="Toggle Navigation Menu"
+            className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.04] text-zinc-200 border border-white/10"
+            aria-label="Toggle navigation menu"
+            aria-expanded={isMobileMenuOpen}
           >
-            {isMobileMenuOpen ? <X className="w-5 h-5 text-emerald-400" /> : <Menu className="w-5 h-5" />}
+            {isMobileMenuOpen ? (
+              <X className="w-5 h-5 text-emerald-400" />
+            ) : (
+              <Menu className="w-5 h-5" />
+            )}
           </button>
-
         </div>
       </div>
 
+      {/* Mobile Navigation Drawer */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-white/10 bg-obsidian-900/98 backdrop-blur-2xl px-4 py-5 space-y-4">
-          <div className="space-y-1 text-sm font-medium">
-            <button
-              onClick={() => {
-                setActiveView('home');
-                setIsMobileMenuOpen(false);
-              }}
-              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-emerald-400 bg-emerald-500/10 border border-emerald-500/20"
-            >
-              <Car className="w-4 h-4" />
-              <span>Fleet Catalog</span>
-            </button>
-            <a
-              href="#how-it-works"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-zinc-300 hover:text-white hover:bg-white/5"
-            >
-              <HelpCircle className="w-4 h-4 text-emerald-400" />
-              <span>How It Works</span>
-            </a>
-            <a
-              href="#why-us"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-zinc-300 hover:text-white hover:bg-white/5"
-            >
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              <span>Why Velocity</span>
-            </a>
-            <button
-              onClick={() => {
-                if (!currentUser) {
-                  onOpenAuth();
-                } else {
-                  setActiveView('my-bookings');
-                }
-                setIsMobileMenuOpen(false);
-              }}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-zinc-300 hover:text-white hover:bg-white/5"
-            >
-              <div className="flex items-center gap-3">
-                <Calendar className="w-4 h-4 text-emerald-400" />
-                <span>My Bookings</span>
-              </div>
-            </button>
-            {currentUser?.role === 'ADMIN' && (
-              <button
-                onClick={() => {
-                  setActiveView('admin-dashboard');
-                  setIsMobileMenuOpen(false);
-                }}
-                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-amber-400 hover:bg-amber-400/10"
-              >
-                <Shield className="w-4 h-4" />
-                <span>Admin Command Center</span>
-              </button>
-            )}
-          </div>
+        <div className="md:hidden border-t border-white/10 bg-obsidian-950/98 backdrop-blur-2xl px-4 py-5 space-y-3">
+          <button
+            type="button"
+            onClick={() => navigateToSection('fleet-catalog')}
+            className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20"
+          >
+            <CarFront className="w-4 h-4" />
+            <span>Fleet Collection</span>
+          </button>
 
-          <div className="pt-3 border-t border-white/10">
+          <button
+            type="button"
+            onClick={() => navigateToSection('how-it-works')}
+            className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-zinc-200 hover:bg-white/5"
+          >
+            <Compass className="w-4 h-4 text-emerald-400" />
+            <span>How It Works</span>
+          </button>
+
+          {currentUser && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveView('my-bookings');
+                setIsMobileMenuOpen(false);
+              }}
+              className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-zinc-200 hover:bg-white/5"
+            >
+              <span className="flex items-center gap-3">
+                <Calendar className="w-4 h-4 text-emerald-400" />
+                <span>My Account &amp; Reservations</span>
+              </span>
+              {unreadNotifications > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-obsidian-950 text-xs font-bold">
+                  {unreadNotifications}
+                </span>
+              )}
+            </button>
+          )}
+
+          {currentUser?.role === 'ADMIN' && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveView('admin-dashboard');
+                setIsMobileMenuOpen(false);
+              }}
+              className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-amber-300 bg-amber-400/10 border border-amber-400/20"
+            >
+              <Shield className="w-4 h-4" />
+              <span>Admin Command Center</span>
+            </button>
+          )}
+
+          <div className="pt-3 border-t border-white/10 space-y-2">
             {currentUser ? (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between px-3.5 py-2.5 bg-white/[0.03] rounded-xl border border-white/5">
-                  <div className="flex items-center gap-2.5">
-                    <div className={`w-8 h-8 rounded-lg ${
-                      currentUser.role === 'ADMIN' ? 'bg-amber-400/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'
-                    } flex items-center justify-center font-bold text-xs`}>
-                      {currentUser.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-white truncate max-w-[140px]">{currentUser.name}</div>
-                      <div className="text-[10px] text-zinc-400">{currentUser.role === 'ADMIN' ? 'Administrator' : 'Customer'}</div>
-                    </div>
-                  </div>
+              <>
+                {currentUser.isDemo && (
                   <button
+                    type="button"
                     onClick={() => {
-                      const newRole: Role = currentUser.role === 'ADMIN' ? 'CUSTOMER' : 'ADMIN';
-                      onSwitchRole(newRole);
+                      onResetDemo();
                       setIsMobileMenuOpen(false);
                     }}
-                    className="text-xs font-semibold text-emerald-400 hover:underline flex items-center gap-1"
+                    className="w-full min-h-[44px] py-2.5 rounded-xl border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
                   >
-                    <ArrowRightLeft className="w-3.5 h-3.5" />
-                    <span>Switch</span>
+                    <RotateCcw className="w-4 h-4" />
+                    <span>Reset Session Data</span>
                   </button>
-                </div>
+                )}
                 <button
+                  type="button"
                   onClick={() => {
                     onLogout();
                     setIsMobileMenuOpen(false);
                   }}
-                  className="w-full py-2.5 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors"
+                  className="w-full min-h-[44px] py-2.5 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span>Sign Out</span>
+                  <span>Sign Out ({currentUser.name})</span>
                 </button>
-              </div>
+              </>
             ) : (
               <button
+                type="button"
                 onClick={() => {
                   onOpenAuth();
                   setIsMobileMenuOpen(false);
                 }}
-                className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-900 font-extrabold text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all active:scale-95"
+                className="w-full min-h-[44px] py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
               >
                 <UserIcon className="w-4 h-4" />
-                <span>Sign In</span>
+                <span>Sign In / Create Account</span>
               </button>
             )}
           </div>

@@ -12,3 +12,8 @@ yarn-debug.log*
 yarn-error.log*
 .DS_Store
 *.log
+.velocity-data/
+data/velocity-db.json
+
+# TypeScript build cache
+tsconfig.tsbuildinfo

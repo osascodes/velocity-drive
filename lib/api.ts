@@ -1,7 +1,21 @@
-import { Car, Booking, User, FilterState, AdminStats } from '../types';
-import { INITIAL_CARS } from '../data/cars';
+import {
+  AdminStats,
+  AppNotification,
+  ApprovalSettings,
+  Booking,
+  BookingStatus,
+  Car,
+  FilterState,
+  Role,
+  User,
+} from '../types';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
+const API_BASE = process.env.NEXT_PUBLIC_API_URL || '/api';
+
+export interface CarWithAvailability extends Car {
+  isAvailableForDates?: boolean;
+  availabilityReason?: string;
+}
 
 class ApiClient {
   private token: string | null = null;
@@ -41,144 +55,314 @@ class ApiClient {
     return headers;
   }
 
-  // --- Auth APIs ---
-  async login(email: string, password: string):Promise<{ success: boolean; token?: string; user?: User; message?: string }> {
+  private async request<T>(path: string, init?: RequestInit): Promise<T> {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      credentials: 'include',
+      headers: {
+        ...this.getHeaders(),
+        ...(init?.headers || {}),
+      },
+    });
+    const data = await res.json();
+    return data as T;
+  }
+
+  // --- Auth & Profile ---
+  async register(payload: {
+    name: string;
+    email: string;
+    password: string;
+    phone?: string;
+    preferredLocation?: string;
+  }): Promise<{ success: boolean; token?: string; user?: User; message?: string }> {
+    const data = await this.request<{
+      success: boolean;
+      token?: string;
+      user?: User;
+      message?: string;
+    }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+    if (data.success && data.token) this.setToken(data.token);
+    return data;
+  }
+
+  async login(
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; token?: string; user?: User; message?: string }> {
+    const data = await this.request<{
+      success: boolean;
+      token?: string;
+      user?: User;
+      message?: string;
+    }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    if (data.success && data.token) this.setToken(data.token);
+    return data;
+  }
+
+  async demoLogin(
+    role: Role
+  ): Promise<{ success: boolean; token?: string; user?: User; message?: string }> {
+    const data = await this.request<{
+      success: boolean;
+      token?: string;
+      user?: User;
+      message?: string;
+    }>('/auth/demo', {
+      method: 'POST',
+      body: JSON.stringify({ role }),
+    });
+    if (data.success && data.token) this.setToken(data.token);
+    return data;
+  }
+
+  async logout(): Promise<void> {
     try {
-      const res = await fetch(`${API_BASE}/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (data.success && data.token) {
-        this.setToken(data.token);
-      }
-      return data;
-    } catch {
-      // Fallback in-browser authentication for immediate preview
-      const isAdmin = email.toLowerCase().includes('admin');
-      const mockUser: User = {
-        id: isAdmin ? 'user-admin' : 'user-customer',
-        email,
-        name: isAdmin ? 'David Makinde (Admin)' : 'Alex Rivera',
-        role: isAdmin ? 'ADMIN' : 'CUSTOMER',
-        createdAt: new Date().toISOString()
-      };
-      this.setToken('mock-jwt-token-' + mockUser.id);
-      return { success: true, token: 'mock-jwt-token-' + mockUser.id, user: mockUser };
+      await this.request('/auth/logout', { method: 'POST' });
+    } finally {
+      this.setToken(null);
     }
   }
 
-  async getMe(): Promise<{ success: boolean; user?: User }> {
-    try {
-      const res = await fetch(`${API_BASE}/auth/me`, {
-        headers: this.getHeaders(),
-      });
-      return await res.json();
-    } catch {
-      return { success: false };
-    }
+  async getMe(): Promise<{ success: boolean; user: User | null }> {
+    return this.request<{ success: boolean; user: User | null }>('/auth/me');
   }
 
-  // --- Cars APIs ---
-  async getCars(filters?: Partial<FilterState>): Promise<Car[]> {
-    try {
-      const params = new URLSearchParams();
-      if (filters?.category && filters.category !== 'All') params.append('category', filters.category);
-      if (filters?.searchQuery) params.append('search', filters.searchQuery);
-      if (filters?.maxPrice) params.append('maxPrice', String(filters.maxPrice));
-      if (filters?.transmission && filters.transmission !== 'ALL') params.append('transmission', filters.transmission);
-      if (filters?.fuelType && filters.fuelType !== 'ALL') params.append('fuelType', filters.fuelType);
-      if (filters?.seats) params.append('seats', String(filters.seats));
-      if (filters?.sortBy) params.append('sortBy', filters.sortBy);
-
-      const res = await fetch(`${API_BASE}/cars?${params.toString()}`);
-      const data = await res.json();
-      return data.data || INITIAL_CARS;
-    } catch {
-      return INITIAL_CARS;
-    }
+  async updateProfile(payload: {
+    name?: string;
+    phone?: string;
+    driverLicenseNumber?: string;
+    driverLicenseState?: string;
+    preferredLocation?: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }): Promise<{ success: boolean; user?: User; token?: string; message?: string }> {
+    const data = await this.request<{
+      success: boolean;
+      user?: User;
+      token?: string;
+      message?: string;
+    }>('/auth/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    });
+    if (data.success && data.token) this.setToken(data.token);
+    return data;
   }
 
-  async checkAvailability(carId: string, startDate: string, endDate: string): Promise<boolean> {
-    try {
-      const res = await fetch(`${API_BASE}/cars/${carId}/availability?startDate=${startDate}&endDate=${endDate}`);
-      const data = await res.json();
-      return data.isAvailable ?? true;
-    } catch {
-      return true;
-    }
+  async requestPasswordReset(email: string): Promise<{
+    success: boolean;
+    isSimulatedEmail?: boolean;
+    message?: string;
+    simulatedOutbox?: {
+      recipient: string;
+      resetCode: string;
+      expiresInMinutes: number;
+    } | null;
+  }> {
+    return this.request('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
   }
 
-  // --- Booking APIs ---
-  async createBooking(bookingData: any): Promise<{ success: boolean; data?: Booking; message?: string }> {
-    try {
-      const res = await fetch(`${API_BASE}/bookings`, {
-        method: 'POST',
-        headers: this.getHeaders(),
-        body: JSON.stringify(bookingData),
-      });
-      return await res.json();
-    } catch {
-      const newBooking: Booking = {
-        id: `book-${Date.now()}`,
-        bookingNumber: `VD-${Math.floor(1000 + Math.random() * 9000)}-${String.fromCharCode(65 + Math.floor(Math.random() * 26))}`,
-        userId: 'user-customer',
-        userName: 'Alex Rivera',
-        userEmail: 'customer@velocitydrive.com',
-        carId: bookingData.carId,
-        startDate: bookingData.startDate,
-        endDate: bookingData.endDate,
-        totalDays: bookingData.totalDays || 3,
-        pricePerDay: bookingData.pricePerDay || 250,
-        insuranceFee: bookingData.insuranceFee || 54,
-        extrasFee: bookingData.extrasFee || 0,
-        taxFee: bookingData.taxFee || 75,
-        totalAmount: bookingData.totalAmount || 879,
-        status: 'CONFIRMED',
-        pickupLocation: bookingData.pickupLocation || 'Main Hub',
-        dropoffLocation: bookingData.dropoffLocation || 'Main Hub',
-        insuranceTier: bookingData.insuranceTier || 'Standard',
-        extras: bookingData.extras || [],
-        createdAt: new Date().toISOString()
-      };
-      return { success: true, data: newBooking, message: 'Reservation confirmed!' };
-    }
+  async confirmPasswordReset(payload: {
+    email: string;
+    resetCode: string;
+    newPassword: string;
+  }): Promise<{ success: boolean; message?: string }> {
+    return this.request('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
   }
 
-  async getUserBookings(): Promise<Booking[]> {
-    try {
-      const res = await fetch(`${API_BASE}/bookings/my`, {
-        headers: this.getHeaders(),
-      });
-      const data = await res.json();
-      return data.data || [];
-    } catch {
-      return [];
+  // --- Fleet & Availability ---
+  async getCars(
+    filters?: Partial<FilterState> & { onlyAvailable?: boolean }
+  ): Promise<{ success: boolean; data: CarWithAvailability[]; count: number }> {
+    const params = new URLSearchParams();
+    if (filters?.category && filters.category !== 'All')
+      params.append('category', filters.category);
+    if (filters?.searchQuery) params.append('search', filters.searchQuery);
+    if (filters?.location && filters.location !== 'All')
+      params.append('location', filters.location);
+    if (filters?.startDate && filters?.endDate) {
+      params.append('startDate', filters.startDate);
+      params.append('endDate', filters.endDate);
     }
+    if (filters?.onlyAvailable) params.append('onlyAvailable', 'true');
+    if (filters?.maxPrice) params.append('maxPrice', String(filters.maxPrice));
+    if (filters?.transmission && filters.transmission !== 'ALL')
+      params.append('transmission', filters.transmission);
+    if (filters?.fuelType && filters.fuelType !== 'ALL')
+      params.append('fuelType', filters.fuelType);
+    if (filters?.seats) params.append('seats', String(filters.seats));
+    if (filters?.sortBy) params.append('sortBy', filters.sortBy);
+
+    return this.request<{ success: boolean; data: CarWithAvailability[]; count: number }>(
+      `/cars?${params.toString()}`
+    );
   }
 
-  async getAllBookings(): Promise<{ stats: AdminStats; bookings: Booking[] }> {
-    try {
-      const res = await fetch(`${API_BASE}/bookings/all`, {
-        headers: this.getHeaders(),
-      });
-      const data = await res.json();
-      return { stats: data.stats, bookings: data.data || [] };
-    } catch {
-      return {
-        stats: {
-          totalRevenue: 28450,
-          totalCars: 8,
-          activeRentals: 5,
-          totalBookings: 19,
-          fleetUtilization: 63
-        },
-        bookings: []
-      };
+  async checkAvailability(
+    carId: string,
+    startDate: string,
+    endDate: string,
+    excludeBookingId?: string
+  ): Promise<{
+    success: boolean;
+    isAvailable: boolean;
+    reason?: string;
+    totalDays?: number;
+    requiresApproval?: boolean;
+  }> {
+    const params = new URLSearchParams({ startDate, endDate });
+    if (excludeBookingId) params.append('excludeBookingId', excludeBookingId);
+    return this.request(`/cars/${carId}/availability?${params.toString()}`);
+  }
+
+  async createCar(
+    carData: Partial<Car>
+  ): Promise<{ success: boolean; data?: Car; message?: string }> {
+    return this.request('/cars', {
+      method: 'POST',
+      body: JSON.stringify(carData),
+    });
+  }
+
+  async updateCar(
+    carId: string,
+    updates: Partial<Car>
+  ): Promise<{ success: boolean; data?: Car; message?: string }> {
+    return this.request(`/cars/${carId}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates),
+    });
+  }
+
+  async deleteCar(
+    carId: string
+  ): Promise<{ success: boolean; message?: string }> {
+    return this.request(`/cars/${carId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // --- Bookings ---
+  async createBooking(payload: {
+    carId: string;
+    startDate: string;
+    endDate: string;
+    pickupLocation: string;
+    dropoffLocation?: string;
+    deliveryType: 'HUB_PICKUP' | 'CONCIERGE_DELIVERY';
+    deliveryAddress?: string;
+    insuranceTier: 'Basic' | 'Standard' | 'Premium';
+    extras: string[];
+    cardLast4?: string;
+    idempotencyKey?: string;
+  }): Promise<{ success: boolean; data?: Booking; message?: string }> {
+    return this.request('/bookings', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  }
+
+  async getMyBookings(): Promise<{ success: boolean; data: Booking[] }> {
+    return this.request('/bookings/my');
+  }
+
+  async cancelBooking(
+    bookingId: string,
+    reason?: string
+  ): Promise<{ success: boolean; data?: Booking; message?: string }> {
+    return this.request(`/bookings/${bookingId}/cancel`, {
+      method: 'PATCH',
+      body: JSON.stringify({ reason }),
+    });
+  }
+
+  // --- Admin ---
+  async getAdminOverview(): Promise<{
+    success: boolean;
+    environment?: 'LIVE' | 'DEMO';
+    isDemoSandbox?: boolean;
+    stats?: AdminStats;
+    cars?: Car[];
+    bookings?: Booking[];
+    approvalSettings?: ApprovalSettings;
+    message?: string;
+  }> {
+    return this.request('/admin/overview');
+  }
+
+  async updateBookingStatus(
+    bookingId: string,
+    status: BookingStatus,
+    reason?: string
+  ): Promise<{ success: boolean; data?: Booking; message?: string }> {
+    return this.request(`/bookings/${bookingId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status, reason }),
+    });
+  }
+
+  async modifyBooking(
+    bookingId: string,
+    updates: {
+      startDate?: string;
+      endDate?: string;
+      pickupLocation?: string;
+      dropoffLocation?: string;
+      insuranceTier?: 'Basic' | 'Standard' | 'Premium';
+      deliveryType?: 'HUB_PICKUP' | 'CONCIERGE_DELIVERY';
+      deliveryAddress?: string;
+      extras?: string[];
+      adminNotes?: string;
+      modificationReason?: string;
     }
+  ): Promise<{ success: boolean; data?: Booking; message?: string }> {
+    return this.request(`/bookings/${bookingId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    });
+  }
+
+  async updateApprovalSettings(
+    settings: Partial<ApprovalSettings>
+  ): Promise<{ success: boolean; data?: ApprovalSettings; message?: string }> {
+    return this.request('/admin/settings', {
+      method: 'PATCH',
+      body: JSON.stringify(settings),
+    });
+  }
+
+  async resetDemoSandbox(): Promise<{ success: boolean; message?: string }> {
+    return this.request('/demo/reset', { method: 'POST' });
+  }
+
+  // --- Notifications ---
+  async getNotifications(): Promise<{
+    success: boolean;
+    unreadCount: number;
+    data: AppNotification[];
+  }> {
+    return this.request('/notifications');
+  }
+
+  async markNotificationsRead(id?: string): Promise<{ success: boolean }> {
+    return this.request('/notifications', {
+      method: 'PATCH',
+      body: JSON.stringify(id ? { id } : {}),
+    });
   }
 }
 
 export const api = new ApiClient();
-

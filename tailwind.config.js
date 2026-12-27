@@ -23,16 +23,29 @@ module.exports = {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         emerald: {
+          50: "#ecfdf5",
+          100: "#d1fae5",
+          300: "#6ee7b7",
           400: "#34d399",
           500: "#10b981",
           600: "#059669",
+          700: "#047857",
+          800: "#065f46",
+          900: "#064e3b",
+          950: "#022c22",
         },
         obsidian: {
-          900: "#0b0d0f",
-          850: "#101317",
-          800: "#171b21",
-          700: "#212730",
-          600: "#313947",
+          950: "#07090a",
+          900: "#0b0e11",
+          850: "#11161a",
+          800: "#171d23",
+          700: "#222a32",
+          600: "#323c46",
+        },
+        alabaster: {
+          50: "#faf9f6",
+          100: "#f4f2ec",
+          200: "#e7e3d8",
         }
       },
       borderRadius: {
@@ -42,9 +55,10 @@ module.exports = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        serif: ["var(--font-serif)", "Georgia", "serif"],
+        mono: ["var(--font-mono)", "monospace"],
       },
     },
   },
   plugins: [],
-}
-
+};
