@@ -85,8 +85,6 @@ export default function Home() {
 
   const [myBookings, setMyBookings] = useState<Booking[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
-
-  // Admin state (only loaded when authenticated as ADMIN)
   const [adminCars, setAdminCars] = useState<Car[]>([]);
   const [adminBookings, setAdminBookings] = useState<Booking[]>([]);
   const [adminStats, setAdminStats] = useState<AdminStats>(emptyAdminStats);
@@ -94,8 +92,6 @@ export default function Home() {
     defaultApprovalSettings
   );
   const [isQuickAccess, setQuickAccess] = useState(false);
-
-  // Modals & selected trip context
   const [detailsCar, setDetailsCar] = useState<CarWithAvailability | null>(null);
   const [bookingContext, setBookingContext] = useState<{
     car: CarWithAvailability;
@@ -162,7 +158,6 @@ export default function Home() {
     }
   }, []);
 
-  // Bootstrap session on initial mount
   useEffect(() => {
     api
       .getMe()
@@ -178,7 +173,6 @@ export default function Home() {
       });
   }, [loadUserWorkspace]);
 
-  // Reload fleet whenever filters or authenticated environment change
   useEffect(() => {
     if (!authBootstrapped) return;
     loadFleet(filters);

@@ -62,43 +62,88 @@ const DB_FILE = path.join(DATA_DIR, 'store.json');
 
 let mutationQueue: Promise<unknown> = Promise.resolve();
 
-const CUSTOMER_FIRST_NAMES = [
-  'Julian', 'Camille', 'Soren', 'Nadia', 'Devon', 'Claire', 'Mateo', 'Elena',
-  'Marcus', 'Simone', 'Lucas', 'Aria', 'Owen', 'Lydia', 'Xavier', 'Tessa',
-  'Adrian', 'Maya', 'Grant', 'Sophia',
+interface CustomerIdentity {
+  name: string;
+  email: string;
+  phone: string;
+  driverLicenseNumber: string;
+  driverLicenseState: string;
+  preferredLocation: string;
+}
+
+interface AdminIdentity {
+  name: string;
+  email: string;
+}
+
+const CUSTOMER_IDENTITIES: CustomerIdentity[] = [
+  {
+    name: 'Julian Mercer',
+    email: 'julian.mercer@velocitydrive.com',
+    phone: '+1 (310) 555-0148',
+    driverLicenseNumber: 'CA-D8492019',
+    driverLicenseState: 'CA',
+    preferredLocation: 'Beverly Hills, CA',
+  },
+  {
+    name: 'Camille Laurent',
+    email: 'camille.laurent@velocitydrive.com',
+    phone: '+1 (415) 555-0172',
+    driverLicenseNumber: 'CA-D1028841',
+    driverLicenseState: 'CA',
+    preferredLocation: 'San Francisco, CA',
+  },
+  {
+    name: 'Elena Rostova',
+    email: 'elena.rostova@velocitydrive.com',
+    phone: '+1 (305) 555-0164',
+    driverLicenseNumber: 'FL-R5521904',
+    driverLicenseState: 'FL',
+    preferredLocation: 'Miami, FL',
+  },
+  {
+    name: 'Marcus Whitman',
+    email: 'marcus.whitman@velocitydrive.com',
+    phone: '+1 (212) 555-0190',
+    driverLicenseNumber: 'NY-W4482107',
+    driverLicenseState: 'NY',
+    preferredLocation: 'New York, NY',
+  },
 ];
 
-const CUSTOMER_LAST_NAMES = [
-  'Mercer', 'Laurent', 'Lindqvist', 'Vance', 'Brooks', 'Sterling', 'Delgado',
-  'Rostova', 'Kensington', 'Whitman', 'Castellano', 'Sinclair', 'Hayes',
-  'Montero', 'Hawthorne', 'Pell', 'Ashford', 'Donovan', 'Keller', 'Vaughn',
+const ADMIN_IDENTITIES: AdminIdentity[] = [
+  {
+    name: 'Victoria Caldwell',
+    email: 'victoria.caldwell.ops@velocitydrive.com',
+  },
+  {
+    name: 'Sebastian Thorne',
+    email: 'sebastian.thorne.ops@velocitydrive.com',
+  },
+  {
+    name: 'Clara Fairfax',
+    email: 'clara.fairfax.ops@velocitydrive.com',
+  },
+  {
+    name: 'Nathaniel Langley',
+    email: 'nathaniel.langley.ops@velocitydrive.com',
+  },
 ];
 
-const ADMIN_FIRST_NAMES = [
-  'Victoria', 'Henrik', 'Evelyn', 'Sebastian', 'Clara', 'Dominic', 'Valerie',
-  'Nathaniel', 'Beatrice', 'Alistair', 'Genevieve', 'Gabriel', 'Celeste', 'Harrison',
-];
-
-const ADMIN_LAST_NAMES = [
-  'Caldwell', 'Thorne', 'Montague', 'Prescott', 'Bellingham', 'Cross', 'Fairfax',
-  'Winters', 'Langley', 'Harrington', 'Blackwood', 'Mercier', 'Aldridge', 'Rowan',
-];
-
-export function generateRandomIdentityName(role: Role, excludeName?: string): string {
-  const firstPool = role === 'ADMIN' ? ADMIN_FIRST_NAMES : CUSTOMER_FIRST_NAMES;
-  const lastPool = role === 'ADMIN' ? ADMIN_LAST_NAMES : CUSTOMER_LAST_NAMES;
-
-  for (let attempt = 0; attempt < 12; attempt++) {
-    const first = firstPool[crypto.randomInt(0, firstPool.length)];
-    const last = lastPool[crypto.randomInt(0, lastPool.length)];
-    const candidate = `${first} ${last}`;
-    if (!excludeName || candidate !== excludeName) {
-      return candidate;
-    }
+function rosterIndex(seed: string, size: number): number {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 33 + seed.charCodeAt(i)) >>> 0;
   }
-  const fallbackFirst = firstPool[crypto.randomInt(0, firstPool.length)];
-  const fallbackLast = lastPool[crypto.randomInt(0, lastPool.length)];
-  return `${fallbackFirst} ${fallbackLast}`;
+  return hash % size;
+}
+
+function customerIdentityFor(workspaceId: string): CustomerIdentity {
+  return CUSTOMER_IDENTITIES[rosterIndex(workspaceId, CUSTOMER_IDENTITIES.length)];
+}
+
+function adminIdentityFor(workspaceId: string): AdminIdentity {
+  return ADMIN_IDENTITIES[rosterIndex(`${workspaceId}:admin`, ADMIN_IDENTITIES.length)];
 }
 
 export function buildIdentityEmail(name: string, role: Role): string {
@@ -139,10 +184,8 @@ export function createSeededWorkspace(workspaceId: string): Workspace {
   const tesla = cars[1];
   const g63 = cars[2];
 
-  const initialCustomerName = generateRandomIdentityName('CUSTOMER');
-  const initialCustomerEmail = buildIdentityEmail(initialCustomerName, 'CUSTOMER');
-  const initialAdminName = generateRandomIdentityName('ADMIN');
-  const initialAdminEmail = buildIdentityEmail(initialAdminName, 'ADMIN');
+  const customer = customerIdentityFor(workspaceId);
+  const admin = adminIdentityFor(workspaceId);
 
   const now = new Date().toISOString();
   const upcomingStart = isoDaysFromNow(3);
@@ -159,8 +202,8 @@ export function createSeededWorkspace(workspaceId: string): Workspace {
       environment: 'DEMO',
       workspaceId,
       userId: 'demo-customer',
-      userName: initialCustomerName,
-      userEmail: initialCustomerEmail,
+      userName: customer.name,
+      userEmail: customer.email,
       carId: porsche.id,
       car: porsche,
       carSummary: {
@@ -198,7 +241,7 @@ export function createSeededWorkspace(workspaceId: string): Workspace {
       },
       confirmationEmailSimulated: {
         isSimulated: true,
-        recipient: initialCustomerEmail,
+        recipient: customer.email,
         subject: 'Velocity Drive Confirmation — VD-9102-K',
         sentAt: now,
         previewText: 'Simulated confirmation for Porsche 911 Carrera S in Beverly Hills, CA.',
@@ -222,8 +265,8 @@ export function createSeededWorkspace(workspaceId: string): Workspace {
       environment: 'DEMO',
       workspaceId,
       userId: 'demo-customer',
-      userName: initialCustomerName,
-      userEmail: initialCustomerEmail,
+      userName: customer.name,
+      userEmail: customer.email,
       carId: g63.id,
       car: g63,
       carSummary: {
@@ -264,7 +307,7 @@ export function createSeededWorkspace(workspaceId: string): Workspace {
       },
       confirmationEmailSimulated: {
         isSimulated: true,
-        recipient: initialCustomerEmail,
+        recipient: customer.email,
         subject: 'Velocity Drive Review Pending — VD-7741-R',
         sentAt: now,
         previewText: 'Simulated concierge review notice for Mercedes-Benz G 63 AMG.',
@@ -288,8 +331,8 @@ export function createSeededWorkspace(workspaceId: string): Workspace {
       environment: 'DEMO',
       workspaceId,
       userId: 'demo-customer',
-      userName: initialCustomerName,
-      userEmail: initialCustomerEmail,
+      userName: customer.name,
+      userEmail: customer.email,
       carId: tesla.id,
       car: tesla,
       carSummary: {
@@ -327,7 +370,7 @@ export function createSeededWorkspace(workspaceId: string): Workspace {
       },
       confirmationEmailSimulated: {
         isSimulated: true,
-        recipient: initialCustomerEmail,
+        recipient: customer.email,
         subject: 'Velocity Drive Trip Completed — VD-4821-M',
         sentAt: now,
         previewText: 'Simulated trip receipt for Tesla Model S Plaid.',
@@ -390,18 +433,8 @@ export function createSeededWorkspace(workspaceId: string): Workspace {
     bookings,
     notifications,
     approvalSettings: defaultApprovalSettings(),
-    customerProfile: {
-      name: initialCustomerName,
-      email: initialCustomerEmail,
-      phone: '+1 (310) 555-0148',
-      driverLicenseNumber: 'CA-D8492019',
-      driverLicenseState: 'CA',
-      preferredLocation: 'Beverly Hills, CA',
-    },
-    adminProfile: {
-      name: initialAdminName,
-      email: initialAdminEmail,
-    },
+    customerProfile: { ...customer },
+    adminProfile: { ...admin },
     updatedAt: now,
   };
 }
@@ -527,18 +560,16 @@ export function ensureWorkspace(db: VelocityDatabase, workspaceId: string): Work
     db.workspaces[workspaceId] = createSeededWorkspace(workspaceId);
   }
   const workspace = db.workspaces[workspaceId];
-  if (!workspace.adminProfile) {
-    const adminName = generateRandomIdentityName('ADMIN');
-    workspace.adminProfile = {
-      name: adminName,
-      email: buildIdentityEmail(adminName, 'ADMIN'),
-    };
+  if (!workspace.adminProfile?.name || !workspace.adminProfile.email) {
+    workspace.adminProfile = { ...adminIdentityFor(workspaceId) };
   }
   if (!workspace.customerProfile?.email) {
-    workspace.customerProfile.email = buildIdentityEmail(
-      workspace.customerProfile.name,
-      'CUSTOMER'
-    );
+    const seeded = customerIdentityFor(workspaceId);
+    workspace.customerProfile = {
+      ...seeded,
+      ...workspace.customerProfile,
+      email: workspace.customerProfile?.email || seeded.email,
+    };
   }
   return workspace;
 }

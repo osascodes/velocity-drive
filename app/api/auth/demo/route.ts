@@ -5,9 +5,7 @@ import {
   signSessionToken,
 } from '../../../../lib/server/auth';
 import {
-  buildIdentityEmail,
   ensureWorkspace,
-  generateRandomIdentityName,
   sanitizeUser,
   withDatabaseLock,
 } from '../../../../lib/server/db';
@@ -27,25 +25,6 @@ export async function POST(req: NextRequest) {
       }
 
       const created = ensureWorkspace(db, workspaceId);
-      if (requestedRole === 'CUSTOMER') {
-        const nextName = generateRandomIdentityName('CUSTOMER', created.customerProfile.name);
-        const nextEmail = buildIdentityEmail(nextName, 'CUSTOMER');
-        created.customerProfile.name = nextName;
-        created.customerProfile.email = nextEmail;
-        for (const booking of created.bookings) {
-          if (booking.userId === 'demo-customer') {
-            booking.userName = nextName;
-            booking.userEmail = nextEmail;
-          }
-        }
-      } else {
-        const nextAdminName = generateRandomIdentityName('ADMIN', created.adminProfile?.name);
-        created.adminProfile = {
-          name: nextAdminName,
-          email: buildIdentityEmail(nextAdminName, 'ADMIN'),
-        };
-      }
-      created.updatedAt = new Date().toISOString();
       return { user: quickUser, workspace: created };
     });
 

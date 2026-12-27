@@ -69,7 +69,6 @@ class ApiClient {
     return data as T;
   }
 
-  // --- Auth & Profile ---
   async register(payload: {
     name: string;
     email: string;
@@ -186,7 +185,6 @@ class ApiClient {
     });
   }
 
-  // --- Fleet & Availability ---
   async getCars(
     filters?: Partial<FilterState> & { onlyAvailable?: boolean }
   ): Promise<{ success: boolean; data: CarWithAvailability[]; count: number }> {
@@ -258,7 +256,6 @@ class ApiClient {
     });
   }
 
-  // --- Bookings ---
   async createBooking(payload: {
     carId: string;
     startDate: string;
@@ -292,7 +289,6 @@ class ApiClient {
     });
   }
 
-  // --- Admin ---
   async getAdminOverview(): Promise<{
     success: boolean;
     environment?: 'LIVE' | 'DEMO';
@@ -351,7 +347,6 @@ class ApiClient {
     return this.request('/demo/reset', { method: 'POST' });
   }
 
-  // --- Notifications ---
   async getNotifications(): Promise<{
     success: boolean;
     unreadCount: number;

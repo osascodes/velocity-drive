@@ -24,7 +24,7 @@ npm run build
 ## Access model
 
 - **Registered accounts** live in the shared production dataset. Each customer only receives their own reservations.
-- **Quick access** (Continue as Customer / Continue as Admin) mints a new private workspace on every sign-in, seeds it with the sample fleet and reservations, and keeps later sign-ins from seeing that workspace's changes.
+- **Quick access** (Continue as Customer / Continue as Admin) mints a new private workspace on every sign-in. The workspace is seeded with the sample fleet and reservations, plus one customer profile and one operations profile chosen from a fixed roster. Later sign-ins do not see that workspace's changes.
 - Resetting session data restores the current quick-access workspace only.
 
 Workspace state is stored in `.velocity-data/`, which is gitignored.
