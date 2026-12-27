@@ -65,7 +65,7 @@ interface AdminDashboardProps {
   onUpdateApprovalSettings: (
     settings: Partial<ApprovalSettings>
   ) => Promise<{ success: boolean; message?: string }>;
-  onResetDemo?: () => Promise<void>;
+  onResetDemo?: () => void;
 }
 
 const CURATED_CAR_PHOTOS = [

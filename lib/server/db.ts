@@ -1,6 +1,5 @@
 import fs from 'fs';
 import path from 'path';
-import crypto from 'crypto';
 import {
   AppNotification,
   ApprovalSettings,
@@ -101,10 +100,24 @@ export function buildIdentityEmail(name: string, role: Role): string {
     : `${slug}@velocitydrive.com`;
 }
 
-function isoDaysFromNow(offsetDays: number): string {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() + offsetDays);
-  return d.toISOString().split('T')[0];
+export function createSeededWorkspace(workspaceId: string): Workspace {
+  const cars: Car[] = INITIAL_CARS.map((c) => ({
+    ...c,
+    images: [...c.images],
+    features: [...c.features],
+    maintenanceWindows: [...(c.maintenanceWindows || [])],
+  }));
+
+  return {
+    workspaceId,
+    cars,
+    bookings: [],
+    notifications: [],
+    approvalSettings: defaultApprovalSettings(),
+    customerProfile: { ...QUICK_CUSTOMER },
+    adminProfile: { ...QUICK_ADMIN },
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 function defaultApprovalSettings(): ApprovalSettings {
@@ -114,273 +127,6 @@ function defaultApprovalSettings(): ApprovalSettings {
     autoApproveMaxAmount: 3500,
     requireReviewForConciergeDelivery: true,
     updatedAt: new Date().toISOString(),
-  };
-}
-
-export function createSeededWorkspace(workspaceId: string): Workspace {
-  const cars: Car[] = INITIAL_CARS.map((c) => ({
-    ...c,
-    images: [...c.images],
-    features: [...c.features],
-    maintenanceWindows: [...(c.maintenanceWindows || [])],
-  }));
-
-  const porsche = cars[0];
-  const tesla = cars[1];
-  const g63 = cars[2];
-
-  const customer = { ...QUICK_CUSTOMER };
-  const admin = { ...QUICK_ADMIN };
-
-  const now = new Date().toISOString();
-  const upcomingStart = isoDaysFromNow(3);
-  const upcomingEnd = isoDaysFromNow(6);
-  const pendingStart = isoDaysFromNow(10);
-  const pendingEnd = isoDaysFromNow(14);
-  const pastStart = isoDaysFromNow(-9);
-  const pastEnd = isoDaysFromNow(-6);
-
-  const bookings: Booking[] = [
-    {
-      id: `sb-book-1-${workspaceId.slice(-6)}`,
-      bookingNumber: 'VD-9102-K',
-      environment: 'DEMO',
-      workspaceId,
-      userId: 'demo-customer',
-      userName: customer.name,
-      userEmail: customer.email,
-      carId: porsche.id,
-      car: porsche,
-      carSummary: {
-        make: porsche.make,
-        model: porsche.model,
-        year: porsche.year,
-        category: porsche.category,
-        imageUrl: porsche.imageUrl,
-        location: porsche.location,
-      },
-      startDate: upcomingStart,
-      endDate: upcomingEnd,
-      totalDays: 3,
-      pricePerDay: porsche.pricePerDay,
-      insuranceFee: 96,
-      extrasFee: 45,
-      deliveryFee: 0,
-      taxFee: 110.1,
-      totalAmount: 1211.1,
-      securityDepositHold: porsche.securityDeposit ?? 1500,
-      status: 'CONFIRMED',
-      pickupLocation: 'Beverly Hills, CA',
-      dropoffLocation: 'Beverly Hills, CA',
-      deliveryType: 'HUB_PICKUP',
-      insuranceTier: 'Premium',
-      extras: ['Additional Driver'],
-      requiresManualReview: false,
-      paymentSimulation: {
-        isSimulated: true,
-        status: 'AUTHORIZED_SIMULATED',
-        transactionId: 'SIM-TXN-984210',
-        cardLast4: '4242',
-        paymentMethodLabel: 'Simulated Visa ending in 4242',
-        authorizedAt: now,
-      },
-      confirmationEmailSimulated: {
-        isSimulated: true,
-        recipient: customer.email,
-        subject: 'Velocity Drive Confirmation — VD-9102-K',
-        sentAt: now,
-        previewText: 'Simulated confirmation for Porsche 911 Carrera S in Beverly Hills, CA.',
-      },
-      statusHistory: [
-        {
-          id: `hist-${crypto.randomUUID()}`,
-          toStatus: 'CONFIRMED',
-          changedBy: 'Automated Booking Engine',
-          changedByRole: 'SYSTEM',
-          reason: 'Eligible reservation auto-confirmed under hybrid rules.',
-          timestamp: now,
-        },
-      ],
-      createdAt: now,
-      updatedAt: now,
-    },
-    {
-      id: `sb-book-2-${workspaceId.slice(-6)}`,
-      bookingNumber: 'VD-7741-R',
-      environment: 'DEMO',
-      workspaceId,
-      userId: 'demo-customer',
-      userName: customer.name,
-      userEmail: customer.email,
-      carId: g63.id,
-      car: g63,
-      carSummary: {
-        make: g63.make,
-        model: g63.model,
-        year: g63.year,
-        category: g63.category,
-        imageUrl: g63.imageUrl,
-        location: g63.location,
-      },
-      startDate: pendingStart,
-      endDate: pendingEnd,
-      totalDays: 4,
-      pricePerDay: g63.pricePerDay,
-      insuranceFee: 72,
-      extrasFee: 0,
-      deliveryFee: 95,
-      taxFee: 172.7,
-      totalAmount: 1899.7,
-      securityDepositHold: g63.securityDeposit ?? 2000,
-      status: 'PENDING',
-      pickupLocation: 'Miami, FL',
-      dropoffLocation: 'Miami, FL',
-      deliveryType: 'CONCIERGE_DELIVERY',
-      deliveryAddress: '1 Hotel South Beach, 2341 Collins Ave, Miami Beach, FL',
-      insuranceTier: 'Standard',
-      extras: [],
-      requiresManualReview: true,
-      approvalReason:
-        'Vehicle flagged for concierge pre-dispatch verification; White-glove doorstep delivery requires route & handover verification',
-      paymentSimulation: {
-        isSimulated: true,
-        status: 'AUTHORIZED_SIMULATED',
-        transactionId: 'SIM-TXN-662019',
-        cardLast4: '4242',
-        paymentMethodLabel: 'Simulated Visa ending in 4242',
-        authorizedAt: now,
-      },
-      confirmationEmailSimulated: {
-        isSimulated: true,
-        recipient: customer.email,
-        subject: 'Velocity Drive Review Pending — VD-7741-R',
-        sentAt: now,
-        previewText: 'Simulated concierge review notice for Mercedes-Benz G 63 AMG.',
-      },
-      statusHistory: [
-        {
-          id: `hist-${crypto.randomUUID()}`,
-          toStatus: 'PENDING',
-          changedBy: 'Hybrid Approval Engine',
-          changedByRole: 'SYSTEM',
-          reason: 'Vehicle flagged for concierge pre-dispatch verification.',
-          timestamp: now,
-        },
-      ],
-      createdAt: now,
-      updatedAt: now,
-    },
-    {
-      id: `sb-book-3-${workspaceId.slice(-6)}`,
-      bookingNumber: 'VD-4821-M',
-      environment: 'DEMO',
-      workspaceId,
-      userId: 'demo-customer',
-      userName: customer.name,
-      userEmail: customer.email,
-      carId: tesla.id,
-      car: tesla,
-      carSummary: {
-        make: tesla.make,
-        model: tesla.model,
-        year: tesla.year,
-        category: tesla.category,
-        imageUrl: tesla.imageUrl,
-        location: tesla.location,
-      },
-      startDate: pastStart,
-      endDate: pastEnd,
-      totalDays: 3,
-      pricePerDay: tesla.pricePerDay,
-      insuranceFee: 54,
-      extrasFee: 0,
-      deliveryFee: 0,
-      taxFee: 77.4,
-      totalAmount: 851.4,
-      securityDepositHold: tesla.securityDeposit ?? 1200,
-      status: 'COMPLETED',
-      pickupLocation: 'San Francisco, CA',
-      dropoffLocation: 'San Francisco, CA',
-      deliveryType: 'HUB_PICKUP',
-      insuranceTier: 'Standard',
-      extras: [],
-      requiresManualReview: false,
-      paymentSimulation: {
-        isSimulated: true,
-        status: 'RELEASED_SIMULATED',
-        transactionId: 'SIM-TXN-741982',
-        cardLast4: '8819',
-        paymentMethodLabel: 'Simulated Mastercard ending in 8819',
-        authorizedAt: now,
-      },
-      confirmationEmailSimulated: {
-        isSimulated: true,
-        recipient: customer.email,
-        subject: 'Velocity Drive Trip Completed — VD-4821-M',
-        sentAt: now,
-        previewText: 'Simulated trip receipt for Tesla Model S Plaid.',
-      },
-      statusHistory: [
-        {
-          id: `hist-${crypto.randomUUID()}`,
-          toStatus: 'CONFIRMED',
-          changedBy: 'Automated Booking Engine',
-          changedByRole: 'SYSTEM',
-          timestamp: now,
-        },
-        {
-          id: `hist-${crypto.randomUUID()}`,
-          fromStatus: 'CONFIRMED',
-          toStatus: 'COMPLETED',
-          changedBy: 'Velocity Concierge Ops',
-          changedByRole: 'ADMIN',
-          reason: 'Vehicle returned in pristine condition.',
-          timestamp: now,
-        },
-      ],
-      createdAt: now,
-      updatedAt: now,
-    },
-  ];
-
-  const notifications: AppNotification[] = [
-    {
-      id: `notif-1-${workspaceId.slice(-6)}`,
-      userId: 'demo-customer',
-      environment: 'DEMO',
-      workspaceId,
-      bookingId: bookings[0].id,
-      bookingNumber: bookings[0].bookingNumber,
-      type: 'BOOKING_CONFIRMED',
-      title: 'Reservation Confirmed: Porsche 911 Carrera S',
-      message: `Your upcoming pickup at Beverly Hills, CA (${upcomingStart}) is confirmed under reference ${bookings[0].bookingNumber}.`,
-      read: false,
-      createdAt: now,
-    },
-    {
-      id: `notif-2-${workspaceId.slice(-6)}`,
-      userId: 'demo-customer',
-      environment: 'DEMO',
-      workspaceId,
-      bookingId: bookings[1].id,
-      bookingNumber: bookings[1].bookingNumber,
-      type: 'BOOKING_PENDING',
-      title: 'Concierge Review Pending: Mercedes-Benz G 63 AMG',
-      message: `Reference ${bookings[1].bookingNumber} is awaiting administrator review for flagship vehicle & doorstep delivery verification.`,
-      read: false,
-      createdAt: now,
-    },
-  ];
-
-  return {
-    workspaceId,
-    cars,
-    bookings,
-    notifications,
-    approvalSettings: defaultApprovalSettings(),
-    customerProfile: { ...customer },
-    adminProfile: { ...admin },
-    updatedAt: now,
   };
 }
 

@@ -59,6 +59,7 @@ async function handlePatch(req: NextRequest) {
         n.read = true;
       }
     }
+    if (scoped.workspace) scoped.workspace.updatedAt = new Date().toISOString();
   });
 
   return NextResponse.json({

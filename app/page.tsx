@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Navbar, ActiveView } from '../components/Navbar';
 import { Hero } from '../components/Hero';
 import { HowItWorks } from '../components/HowItWorks';
@@ -11,6 +11,7 @@ import { BookingModal } from '../components/BookingModal';
 import { UserDashboard, CustomerTab } from '../components/UserDashboard';
 import { AdminDashboard } from '../components/AdminDashboard';
 import { AuthModal } from '../components/AuthModal';
+import { ConfirmDialog } from '../components/ConfirmDialog';
 import { WhyChooseUs } from '../components/WhyChooseUs';
 import { Footer } from '../components/Footer';
 import {
@@ -92,6 +93,14 @@ export default function Home() {
     defaultApprovalSettings
   );
   const [isQuickAccess, setQuickAccess] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetting, setResetting] = useState(false);
+  const [resetError, setResetError] = useState('');
+  const [sessionNotice, setSessionNotice] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const resetLock = useRef(false);
   const [detailsCar, setDetailsCar] = useState<CarWithAvailability | null>(null);
   const [bookingContext, setBookingContext] = useState<{
     car: CarWithAvailability;
@@ -216,10 +225,46 @@ export default function Home() {
     await loadFleet(filters);
   };
 
-  const handleResetDemo = async () => {
-    const res = await api.resetWorkspace();
-    if (res.success) {
-      await Promise.all([loadUserWorkspace(currentUser), loadFleet(filters)]);
+  const handleResetDemo = () => {
+    if (resetting || resetLock.current) return;
+    setResetError('');
+    setResetOpen(true);
+  };
+
+  const confirmResetDemo = async () => {
+    if (resetLock.current) return;
+    resetLock.current = true;
+    setResetting(true);
+    setResetError('');
+    try {
+      const res = await api.resetWorkspace();
+      if (!res.success) {
+        setResetError(res.message || 'Reset failed. This session was not changed.');
+        return;
+      }
+      try {
+        const me = await api.getMe();
+        const user = me.success && me.user ? me.user : currentUser;
+        if (me.success && me.user) setCurrentUser(me.user);
+        await Promise.all([loadUserWorkspace(user), loadFleet(filters)]);
+      } catch {
+        setResetOpen(false);
+        setSessionNotice({
+          type: 'error',
+          message: 'The session was reset, but the screen could not refresh. Reload the page.',
+        });
+        return;
+      }
+      setResetOpen(false);
+      setSessionNotice({
+        type: 'success',
+        message: res.message || 'This private session was reset.',
+      });
+    } catch {
+      setResetError('Reset failed. This session was not changed.');
+    } finally {
+      resetLock.current = false;
+      setResetting(false);
     }
   };
 
@@ -475,6 +520,44 @@ export default function Home() {
         onClose={() => setIsAuthModalOpen(false)}
         onAuthSuccess={handleAuthSuccess}
       />
+
+      {sessionNotice && (
+        <div
+          role="status"
+          className={`fixed bottom-4 left-4 right-4 z-[60] mx-auto max-w-lg rounded-2xl border px-4 py-3 text-sm shadow-2xl flex items-start justify-between gap-3 ${
+            sessionNotice.type === 'success'
+              ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-100'
+              : 'bg-red-500/15 border-red-500/40 text-red-100'
+          }`}
+        >
+          <span>{sessionNotice.message}</span>
+          <button
+            type="button"
+            onClick={() => setSessionNotice(null)}
+            className="shrink-0 text-xs font-semibold uppercase tracking-wider opacity-80 hover:opacity-100"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      <ConfirmDialog
+        isOpen={resetOpen}
+        title="Reset session data?"
+        description="This clears every reservation, notification, and profile change in this private session and restores the default fleet and approval settings. Other visitors and registered accounts are not affected."
+        confirmLabel="Reset Session Data"
+        cancelLabel="Keep My Data"
+        variant="warning"
+        isLoading={resetting}
+        onConfirm={confirmResetDemo}
+        onCancel={() => {
+          if (resetting) return;
+          setResetOpen(false);
+          setResetError('');
+        }}
+      >
+        {resetError ? <p className="text-sm text-red-300">{resetError}</p> : null}
+      </ConfirmDialog>
     </div>
   );
 }

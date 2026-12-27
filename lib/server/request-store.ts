@@ -126,9 +126,14 @@ export function withApi<A extends unknown[]>(
       if (!data || typeof data !== 'object' || Array.isArray(data)) {
         return NextResponse.json(data, { status: response.status, headers });
       }
+      const updatedAt = contexts.getStore()?.workspace?.updatedAt;
       headers.delete('content-type');
       return NextResponse.json(
-        { ...data, workspaceState: encoded },
+        {
+          ...data,
+          workspaceState: encoded,
+          ...(updatedAt ? { workspaceUpdatedAt: updatedAt } : {}),
+        },
         { status: response.status, headers }
       );
     });

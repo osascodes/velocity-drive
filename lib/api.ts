@@ -1,3 +1,4 @@
+import { shouldKeepWorkspaceRevision } from './workspace-revision.mjs';
 import {
   AdminStats,
   AppNotification,
@@ -20,11 +21,13 @@ export interface CarWithAvailability extends Car {
 class ApiClient {
   private token: string | null = null;
   private workspaceState: string | null = null;
+  private workspaceRevision = '';
 
   constructor() {
     if (typeof window !== 'undefined') {
       this.token = localStorage.getItem('velocity_token');
       this.workspaceState = localStorage.getItem('vd_workspace_state');
+      this.workspaceRevision = localStorage.getItem('vd_workspace_updated_at') || '';
     }
   }
 
@@ -39,17 +42,35 @@ class ApiClient {
     }
   }
 
-  private setWorkspaceState(value: string | null) {
+  private setWorkspaceState(value: string | null, revision?: string) {
     this.workspaceState = value;
+    this.workspaceRevision = value ? revision || '' : '';
     if (typeof window === 'undefined') return;
-    if (value) localStorage.setItem('vd_workspace_state', value);
-    else localStorage.removeItem('vd_workspace_state');
+    if (value) {
+      localStorage.setItem('vd_workspace_state', value);
+      if (this.workspaceRevision) {
+        localStorage.setItem('vd_workspace_updated_at', this.workspaceRevision);
+      } else {
+        localStorage.removeItem('vd_workspace_updated_at');
+      }
+    } else {
+      localStorage.removeItem('vd_workspace_state');
+      localStorage.removeItem('vd_workspace_updated_at');
+    }
+  }
+
+  private storedRevision(): string {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('vd_workspace_updated_at') || '';
+    }
+    return this.workspaceRevision;
   }
 
   getToken(): string | null {
     if (typeof window !== 'undefined') {
       this.token = localStorage.getItem('velocity_token');
       this.workspaceState = localStorage.getItem('vd_workspace_state');
+      this.workspaceRevision = localStorage.getItem('vd_workspace_updated_at') || '';
     }
     return this.token;
   }
@@ -78,14 +99,20 @@ class ApiClient {
         ...(init?.headers || {}),
       },
     });
-    const data = (await res.json()) as T & { workspaceState?: string };
+    const data = (await res.json()) as T & {
+      workspaceState?: string;
+      workspaceUpdatedAt?: string;
+    };
     if (
       path !== '/auth/logout' &&
       data &&
       typeof data === 'object' &&
       typeof data.workspaceState === 'string'
     ) {
-      this.setWorkspaceState(data.workspaceState);
+      const incoming = typeof data.workspaceUpdatedAt === 'string' ? data.workspaceUpdatedAt : '';
+      if (shouldKeepWorkspaceRevision(this.storedRevision(), incoming)) {
+        this.setWorkspaceState(data.workspaceState, incoming);
+      }
     }
     return data;
   }
