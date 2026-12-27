@@ -112,8 +112,8 @@ export default function Home() {
     try {
       const hasDates = Boolean(
         activeFilters.startDate &&
-          activeFilters.endDate &&
-          activeFilters.endDate > activeFilters.startDate
+        activeFilters.endDate &&
+        activeFilters.endDate > activeFilters.startDate
       );
       const res = await api.getCars({
         ...activeFilters,
@@ -198,11 +198,24 @@ export default function Home() {
   };
 
   const handleAuthSuccess = async (user: User) => {
+    // Clear all data belonging to the previous session first.
+    setMyBookings([]);
+    setNotifications([]);
+    setAdminBookings([]);
+    setAdminCars([]);
+    setAdminStats(emptyAdminStats);
+    setApprovalSettings(defaultApprovalSettings);
+    setIsAdminDemoSandbox(false);
+
+    // Reset dashboard navigation.
+    setCustomerTab('overview');
+    setActiveView(user.role === 'ADMIN' ? 'admin-dashboard' : 'home');
+
+    // Switch to the new authenticated user.
     setCurrentUser(user);
+
+    // Load data belonging to the new session.
     await Promise.all([loadUserWorkspace(user), loadFleet(filters)]);
-    if (user.role === 'ADMIN' && !bookingContext) {
-      setActiveView('admin-dashboard');
-    }
   };
 
   const handleLogout = async () => {
