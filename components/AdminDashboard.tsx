@@ -70,7 +70,7 @@ interface AdminDashboardProps {
 
 const CURATED_CAR_PHOTOS = [
   {
-    label: 'Porsche 911 Coupe',
+    label: 'Porsche Panamera 4S',
     url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
   },
   {

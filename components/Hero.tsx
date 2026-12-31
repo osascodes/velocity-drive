@@ -126,7 +126,7 @@ export const Hero: React.FC<HeroProps> = ({
         <div className="absolute inset-0 z-0">
           <img
             src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=2000&q=85"
-            alt="Porsche 911 luxury sports coupe on open coastal highway"
+            alt="Porsche Panamera 4S luxury sports coupe on open coastal highway"
             className="w-full h-full object-cover object-[68%_55%] sm:object-[72%_52%] brightness-[0.88] contrast-[1.06]"
           />
           <div className="absolute inset-0 bg-black/40 pointer-events-none"></div>
