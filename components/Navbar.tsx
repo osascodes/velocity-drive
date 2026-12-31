@@ -64,7 +64,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-obsidian-950/85 border-b border-white/10">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex flex-nowrap items-center justify-between gap-4 lg:gap-8">
         {/* Brand Emblem & Wordmark */}
         <button
           type="button"
@@ -72,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             setActiveView('home');
             setIsMobileMenuOpen(false);
           }}
-          className="flex items-center gap-3 group text-left min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-xl p-1"
+          className="flex items-center gap-3 group text-left shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-xl p-1"
         >
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-950 border border-emerald-500/40 flex items-center justify-center shadow-lg shadow-emerald-950/50 group-hover:border-emerald-400 transition-colors shrink-0">
             <svg
@@ -99,14 +99,14 @@ export const Navbar: React.FC<NavbarProps> = ({
                 DRIVE
               </span>
             </div>
-            <span className="text-[9px] sm:text-[10px] font-mono tracking-[0.2em] text-zinc-400 uppercase block -mt-0.5 truncate">
+            <span className="text-[9px] sm:text-[10px] font-mono tracking-[0.2em] text-zinc-400 uppercase block -mt-0.5 whitespace-nowrap">
               Exotic &amp; Electric Fleet
             </span>
           </div>
         </button>
 
         {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium">
+        <nav className="hidden md:flex items-center gap-4 lg:gap-8 text-sm font-medium shrink-0">
           <button
             type="button"
             onClick={() => navigateToSection('fleet-catalog')}
@@ -130,74 +130,21 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             Standards
           </button>
-
-          {currentUser && (
-            <button
-              type="button"
-              onClick={() => setActiveView('my-bookings')}
-              className={`whitespace-nowrap flex items-center gap-2 transition-colors hover:text-emerald-400 ${
-                activeView === 'my-bookings'
-                  ? 'text-emerald-400 font-semibold'
-                  : 'text-zinc-300'
-              }`}
-            >
-              <Calendar className="w-4 h-4 text-emerald-400" />
-              <span>My Account</span>
-            </button>
-          )}
-
-          {currentUser?.role === 'ADMIN' && (
-            <button
-              type="button"
-              onClick={() => setActiveView('admin-dashboard')}
-              className={`whitespace-nowrap flex items-center gap-2 transition-colors hover:text-amber-300 ${
-                activeView === 'admin-dashboard'
-                  ? 'text-amber-300 font-semibold'
-                  : 'text-amber-400'
-              }`}
-            >
-              <Shield className="w-4 h-4" />
-              <span>Admin Command</span>
-            </button>
-          )}
         </nav>
 
         {/* Right Controls */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {currentUser?.isDemo && (
-            <span className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono uppercase tracking-wider text-emerald-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              Private Session
-            </span>
-          )}
-
-          {currentUser && (
-            <button
-              type="button"
-              onClick={onOpenNotifications}
-              aria-label="Notifications"
-              className="relative w-10 h-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 flex items-center justify-center text-zinc-300 hover:text-white transition-colors"
-            >
-              <Bell className="w-4 h-4" />
-              {unreadNotifications > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-obsidian-950 text-[10px] font-bold flex items-center justify-center">
-                  {unreadNotifications > 9 ? '9+' : unreadNotifications}
-                </span>
-              )}
-            </button>
-          )}
-
           {!currentUser ? (
             <button
               type="button"
               onClick={onOpenAuth}
-              className="min-h-[40px] px-4 sm:px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-950/50 transition-all active:scale-95 flex items-center gap-2"
+              className="hidden md:flex min-h-[40px] px-4 sm:px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian-950 font-bold text-xs uppercase tracking-wider shadow-lg shadow-emerald-950/50 transition-all active:scale-95 items-center gap-2"
             >
               <UserIcon className="w-4 h-4" />
               <span>Sign In</span>
             </button>
           ) : (
-            <div className="relative" ref={userMenuRef}>
+            <div className="relative hidden md:block" ref={userMenuRef}>
               <button
                 type="button"
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
@@ -205,20 +152,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aria-haspopup="menu"
                 className="flex items-center gap-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 rounded-xl px-2.5 sm:px-3 min-h-[40px] transition-all"
               >
-                <div
-                  className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
-                    currentUser.role === 'ADMIN'
-                      ? 'bg-amber-400/20 text-amber-300'
-                      : 'bg-emerald-500/20 text-emerald-400'
-                  }`}
-                >
-                  {currentUser.name.charAt(0).toUpperCase()}
-                </div>
-                <div className="hidden sm:block text-left max-w-[130px]">
+                <span className="relative shrink-0">
+                  <span
+                    className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs ${
+                      currentUser.role === 'ADMIN'
+                        ? 'bg-amber-400/20 text-amber-300'
+                        : 'bg-emerald-500/20 text-emerald-400'
+                    }`}
+                  >
+                    {currentUser.name.charAt(0).toUpperCase()}
+                  </span>
+                  {currentUser.isDemo && (
+                    <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-obsidian-950" />
+                  )}
+                </span>
+                <span className="text-left max-w-[160px]">
                   <span className="text-xs font-semibold text-white block truncate">
                     {currentUser.name}
                   </span>
-                </div>
+                </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 text-zinc-400 transition-transform ${
                     isUserMenuOpen ? 'rotate-180' : ''
@@ -249,7 +201,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                         {currentUser.role === 'ADMIN' ? 'Administrator' : 'Customer'}
                       </span>
                       {currentUser.isDemo && (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/5 text-zinc-300 border border-white/10">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                           Private Session
                         </span>
                       )}
@@ -266,7 +219,27 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs text-zinc-200 hover:bg-white/5 transition-colors"
                   >
                     <Calendar className="w-4 h-4 text-emerald-400" />
-                    <span>My Reservations</span>
+                    <span>My Account</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      onOpenNotifications();
+                      setIsUserMenuOpen(false);
+                    }}
+                    className="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs text-zinc-200 hover:bg-white/5 transition-colors"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Bell className="w-4 h-4 text-emerald-400" />
+                      <span>Notifications</span>
+                    </span>
+                    {unreadNotifications > 0 && (
+                      <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-obsidian-950 text-[10px] font-bold flex items-center justify-center">
+                        {unreadNotifications > 9 ? '9+' : unreadNotifications}
+                      </span>
+                    )}
                   </button>
 
                   <button
@@ -293,7 +266,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs text-amber-300 hover:bg-amber-400/10 transition-colors"
                     >
                       <Shield className="w-4 h-4" />
-                      <span>Admin Command Center</span>
+                      <span>Admin Command</span>
                     </button>
                   )}
 
@@ -368,44 +341,85 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span>How It Works</span>
           </button>
 
-          {currentUser && (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveView('my-bookings');
-                setIsMobileMenuOpen(false);
-              }}
-              className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-zinc-200 hover:bg-white/5"
-            >
-              <span className="flex items-center gap-3">
-                <Calendar className="w-4 h-4 text-emerald-400" />
-                <span>My Account &amp; Reservations</span>
-              </span>
-              {unreadNotifications > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-obsidian-950 text-xs font-bold">
-                  {unreadNotifications}
-                </span>
-              )}
-            </button>
-          )}
-
-          {currentUser?.role === 'ADMIN' && (
-            <button
-              type="button"
-              onClick={() => {
-                setActiveView('admin-dashboard');
-                setIsMobileMenuOpen(false);
-              }}
-              className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-amber-300 bg-amber-400/10 border border-amber-400/20"
-            >
-              <Shield className="w-4 h-4" />
-              <span>Admin Command Center</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => navigateToSection('why-us')}
+            className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-zinc-200 hover:bg-white/5"
+          >
+            <Shield className="w-4 h-4 text-emerald-400" />
+            <span>Standards</span>
+          </button>
 
           <div className="pt-3 border-t border-white/10 space-y-2">
             {currentUser ? (
               <>
+                <div className="px-3.5 py-2.5">
+                  <div className="text-sm font-bold text-white truncate">{currentUser.name}</div>
+                  <div className="text-[11px] text-zinc-400 truncate">{currentUser.email}</div>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                        currentUser.role === 'ADMIN'
+                          ? 'bg-amber-400/15 text-amber-300 border border-amber-400/30'
+                          : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                      }`}
+                    >
+                      {currentUser.role === 'ADMIN' ? 'Administrator' : 'Customer'}
+                    </span>
+                    {currentUser.isDemo && (
+                      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                        Private Session
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveView('my-bookings');
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-zinc-200 hover:bg-white/5"
+                >
+                  <Calendar className="w-4 h-4 text-emerald-400" />
+                  <span>My Account</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenNotifications();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  className="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-zinc-200 hover:bg-white/5"
+                >
+                  <span className="flex items-center gap-3">
+                    <Bell className="w-4 h-4 text-emerald-400" />
+                    <span>Notifications</span>
+                  </span>
+                  {unreadNotifications > 0 && (
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-obsidian-950 text-xs font-bold">
+                      {unreadNotifications}
+                    </span>
+                  )}
+                </button>
+
+                {currentUser.role === 'ADMIN' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveView('admin-dashboard');
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-left text-sm font-medium text-amber-300 bg-amber-400/10 border border-amber-400/20"
+                  >
+                    <Shield className="w-4 h-4" />
+                    <span>Admin Command</span>
+                  </button>
+                )}
+
                 {currentUser.isDemo && (
                   <button
                     type="button"
@@ -419,6 +433,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     <span>Reset Session Data</span>
                   </button>
                 )}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -428,7 +443,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="w-full min-h-[44px] py-2.5 rounded-xl border border-red-500/30 text-red-400 hover:bg-red-500/10 font-semibold text-xs uppercase tracking-wider flex items-center justify-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
-                  <span>Sign Out ({currentUser.name})</span>
+                  <span>Sign Out</span>
                 </button>
               </>
             ) : (
